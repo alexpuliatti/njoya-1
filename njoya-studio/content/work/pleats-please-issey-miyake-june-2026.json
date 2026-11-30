@@ -5,7 +5,8 @@
   "client": "Issey Miyake",
   "date": "2026-06-01",
   "categories": [
-    "commercials"
+    "commercials",
+    "exhibition"
   ],
   "kind": "edition",
   "cover": {
@@ -69,7 +70,7 @@
       "type": "image",
       "src": "/media/images/2abd5c59fc8b3a448373c077a61bcc6141adcd34-pf257cef.webp",
       "previewSrc": "/media/images/2abd5c59fc8b3a448373c077a61bcc6141adcd34-pf257cef-480.avif",
-      "alt": "Pleats Please Issey Miyake, June 2026, image 7",
+      "alt": "White freestanding panels display bright fashion photographs beside clothing rails in the Tokyo store.",
       "width": 8192,
       "height": 5464
     },
@@ -77,7 +78,7 @@
       "type": "image",
       "src": "/media/images/c3792f061436da3d3b987f1dc2760a91c2643a84-pf257cef.webp",
       "previewSrc": "/media/images/c3792f061436da3d3b987f1dc2760a91c2643a84-pf257cef-480.webp",
-      "alt": "Pleats Please Issey Miyake, June 2026, image 8",
+      "alt": "An aisle through the white exhibition panels reveals a red-backed photograph at its centre.",
       "width": 7832,
       "height": 5224
     },
@@ -85,7 +86,7 @@
       "type": "image",
       "src": "/media/images/f4af21fa0525d4f4d4adfca21872c9dc551603dd-pf257cef.webp",
       "previewSrc": "/media/images/f4af21fa0525d4f4d4adfca21872c9dc551603dd-pf257cef-480.webp",
-      "alt": "Pleats Please Issey Miyake, June 2026, image 9",
+      "alt": "Vertical orange panels fill the street-facing window beside the Pleats Please Issey Miyake lettering.",
       "width": 8143,
       "height": 5432
     }
@@ -175,7 +176,7 @@
     },
     {
       "role": "other",
-      "customRole": "Location",
+      "customRole": "Shoot Location",
       "name": "180 Studios"
     },
     {
@@ -192,6 +193,16 @@
       "role": "other",
       "customRole": "Special thanks",
       "name": "Pleats Please Issey Miyake, Reverie Tokyo"
+    },
+    {
+      "role": "other",
+      "customRole": "Exhibition Set Assistants",
+      "name": "Aisha Ahamed, Luiza Chara"
+    },
+    {
+      "role": "other",
+      "customRole": "Exhibition Location",
+      "name": "Pleats Please Issey Miyake Aoyama, Tokyo"
     }
   ],
   "tags": [],

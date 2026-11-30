@@ -1,0 +1,176 @@
+{
+  "id": "52-plus-2-exhibition",
+  "slug": "52-plus-2-exhibition",
+  "title": "52+2 Exhibition",
+  "client": "",
+  "date": null,
+  "categories": [
+    "exhibition"
+  ],
+  "kind": "design-project",
+  "cover": {
+    "type": "image",
+    "src": "/media/images/46e4e8a2f9b8fe700997be8cf2fd076f25e66429-pf257cef.webp",
+    "previewSrc": "/media/images/46e4e8a2f9b8fe700997be8cf2fd076f25e66429-pf257cef-480.avif",
+    "alt": "Playing cards form a mannequin’s collar and rise above its mesh-covered face.",
+    "width": 2400,
+    "height": 3483
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "src": "/media/images/5662ed04a59f0cc8c04ea2a34aa6ddf1057a9692-pf257cef.webp",
+      "previewSrc": "/media/images/5662ed04a59f0cc8c04ea2a34aa6ddf1057a9692-pf257cef-480.webp",
+      "alt": "Two people arrange playing cards on a green tabletop on the gallery floor.",
+      "width": 3483,
+      "height": 2400
+    },
+    {
+      "type": "image",
+      "src": "/media/images/084ceabd2e87fb9576820eb47eac24639424d540-pf257cef.webp",
+      "previewSrc": "/media/images/084ceabd2e87fb9576820eb47eac24639424d540-pf257cef-480.avif",
+      "alt": "A visitor in a white 52+2 T-shirt stands beside a display of cards.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/becaa9312050b3abb811eb896077fb1ec8bff452-pf257cef.webp",
+      "previewSrc": "/media/images/becaa9312050b3abb811eb896077fb1ec8bff452-pf257cef-480.avif",
+      "alt": "A sphere assembled from playing cards hangs beside a stepladder.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/4637978072e756726abd650a4fc53a379d874895-pf257cef.webp",
+      "previewSrc": "/media/images/4637978072e756726abd650a4fc53a379d874895-pf257cef-480.webp",
+      "alt": "Playing-card suits decorate the gallery window in front of people setting up the exhibition.",
+      "width": 3483,
+      "height": 2400
+    },
+    {
+      "type": "image",
+      "src": "/media/images/d4508b4b17b2db1d0d634a1a103f4170cebc3411-pf257cef.webp",
+      "previewSrc": "/media/images/d4508b4b17b2db1d0d634a1a103f4170cebc3411-pf257cef-480.avif",
+      "alt": "Close-up of playing cards wrapped into a collar and bodice on a white mannequin.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/bbbe18fab43ecbf5f72bc5ff892e6a20d2cd5480-pf257cef.webp",
+      "previewSrc": "/media/images/bbbe18fab43ecbf5f72bc5ff892e6a20d2cd5480-pf257cef-480.avif",
+      "alt": "Five cards are displayed between the names Julian Song and Ibby Njoya on a black panel.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/3cf9def909f186602e2cc52399f17ddc65207725-pf257cef.webp",
+      "previewSrc": "/media/images/3cf9def909f186602e2cc52399f17ddc65207725-pf257cef-480.avif",
+      "alt": "Visitors gather behind a green card table, one holding a small dog.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/46cc6acb088d9969d8b47d74345a0f13f40f1f97-pf257cef.webp",
+      "previewSrc": "/media/images/46cc6acb088d9969d8b47d74345a0f13f40f1f97-pf257cef-480.webp",
+      "alt": "Street view of the gallery steps and a wide window filled with playing cards.",
+      "width": 3483,
+      "height": 2400
+    },
+    {
+      "type": "image",
+      "src": "/media/images/7f3da4f5b65f153d9de861f908e438ceadd88d8e-pf257cef.webp",
+      "previewSrc": "/media/images/7f3da4f5b65f153d9de861f908e438ceadd88d8e-pf257cef-480.avif",
+      "alt": "Two visitors talk beside a tower built from playing cards.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/0009b6a3480faed829c1ee2a2cb08ef8348e671b-pf257cef.webp",
+      "previewSrc": "/media/images/0009b6a3480faed829c1ee2a2cb08ef8348e671b-pf257cef-480.webp",
+      "alt": "Two playing cards are tucked into the waistband of a visitor’s jeans.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/4d1cb349f33f639d39bd0de0ef2c5b63bc2bcb67-pf257cef.webp",
+      "previewSrc": "/media/images/4d1cb349f33f639d39bd0de0ef2c5b63bc2bcb67-pf257cef-480.webp",
+      "alt": "An array of playing cards is displayed on green felt in a black frame.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/e204199331186eda8798093b21faf337767aa695-pf257cef.webp",
+      "previewSrc": "/media/images/e204199331186eda8798093b21faf337767aa695-pf257cef-480.avif",
+      "alt": "A visitor leans down to look at the lower tiers of the card tower.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/9355e1b8e67b3f1037d531619035bc2201f74cce-pf257cef.webp",
+      "previewSrc": "/media/images/9355e1b8e67b3f1037d531619035bc2201f74cce-pf257cef-480.avif",
+      "alt": "A visitor turns a panel showing an oversized eight of hearts.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/c92d2b3115fc16073a2cf66660847b578a9ec8fa-pf257cef.webp",
+      "previewSrc": "/media/images/c92d2b3115fc16073a2cf66660847b578a9ec8fa-pf257cef-480.avif",
+      "alt": "Cards and colourful chips are scattered across the green felt of the gaming table.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/32b11bd5eba981a95e0e55db8fdeed7a4c59f706-pf257cef.webp",
+      "previewSrc": "/media/images/32b11bd5eba981a95e0e55db8fdeed7a4c59f706-pf257cef-480.avif",
+      "alt": "Three visitors lean over a green table laid with cards and chips.",
+      "width": 2400,
+      "height": 3483
+    },
+    {
+      "type": "image",
+      "src": "/media/images/75e6514eef3ae8503a25abae6256ce341688f7d3-pf257cef.webp",
+      "previewSrc": "/media/images/75e6514eef3ae8503a25abae6256ce341688f7d3-pf257cef-480.webp",
+      "alt": "Visitors gather around the tall playing-card tower against a white wall.",
+      "width": 3483,
+      "height": 2400
+    }
+  ],
+  "credits": [
+    {
+      "role": "other",
+      "customRole": "Creative Directors & Curators",
+      "name": "Ibby Njoya + Julian Song"
+    },
+    {
+      "role": "photographer",
+      "name": "Julian Song"
+    },
+    {
+      "role": "setDesigner",
+      "name": "Ibby Njoya"
+    },
+    {
+      "role": "other",
+      "customRole": "Art Directors",
+      "name": "Aisha Ahamed, Luiza Chara"
+    },
+    {
+      "role": "other",
+      "customRole": "Fabrication",
+      "name": "Camal"
+    }
+  ],
+  "tags": [],
+  "legacyUrls": []
+}

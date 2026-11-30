@@ -1,0 +1,81 @@
+{
+  "id": "i-love-campbell-london",
+  "slug": "i-love-campbell-london",
+  "title": "I Love Campbell (London)",
+  "client": "",
+  "date": null,
+  "categories": [
+    "exhibition"
+  ],
+  "kind": "design-project",
+  "cover": {
+    "type": "image",
+    "src": "/media/images/d7322db46db54807712e877c09aa61d7cb1af9b2-pf257cef.webp",
+    "previewSrc": "/media/images/d7322db46db54807712e877c09aa61d7cb1af9b2-pf257cef-480.avif",
+    "alt": "A row of framed portraits runs the length of a white gallery wall beside a red carpet stripe.",
+    "width": 1800,
+    "height": 1352
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "src": "/media/images/cf276bb6393a87c31ce26a058c31cccf3614a195-pf257cef.webp",
+      "previewSrc": "/media/images/cf276bb6393a87c31ce26a058c31cccf3614a195-pf257cef-480.avif",
+      "alt": "Framed photographs fan out like pages of an open book against an orange wall.",
+      "width": 1800,
+      "height": 1353
+    },
+    {
+      "type": "image",
+      "src": "/media/images/5b86a127dd436ce32f00d7682d94e119b55a49de-pf257cef.webp",
+      "previewSrc": "/media/images/5b86a127dd436ce32f00d7682d94e119b55a49de-pf257cef-480.avif",
+      "alt": "Two visitors on a red carpet face a large, brightly coloured artwork.",
+      "width": 1800,
+      "height": 1353
+    },
+    {
+      "type": "image",
+      "src": "/media/images/774c9adeca5e8eb32ffb1d3b25d1ce5909e8b1d8-pf257cef.webp",
+      "previewSrc": "/media/images/774c9adeca5e8eb32ffb1d3b25d1ce5909e8b1d8-pf257cef-480.avif",
+      "alt": "A wall-sized projection shows two faces in close-up above a red carpet.",
+      "width": 1800,
+      "height": 1440
+    },
+    {
+      "type": "image",
+      "src": "/media/images/ee28969b60f474bc8d7e91b17b8c5a55df1fbf0e-pf257cef.webp",
+      "previewSrc": "/media/images/ee28969b60f474bc8d7e91b17b8c5a55df1fbf0e-pf257cef-480.avif",
+      "alt": "A framed portrait with a tall black sculptural headdress hangs on a dark gallery wall.",
+      "width": 1800,
+      "height": 1353
+    }
+  ],
+  "credits": [
+    {
+      "role": "other",
+      "customRole": "Artist",
+      "name": "Campbell Addy"
+    },
+    {
+      "role": "other",
+      "customRole": "Exhibition Designer",
+      "name": "Ibby Njoya"
+    },
+    {
+      "role": "other",
+      "customRole": "Exhibition Designer Assistant",
+      "name": "Luiza Chara, Axel Drury, Toby Broughton"
+    },
+    {
+      "role": "other",
+      "customRole": "Renders Artist",
+      "name": "Hei-Kwow Yung"
+    },
+    {
+      "role": "location",
+      "name": "180 Strand, London"
+    }
+  ],
+  "tags": [],
+  "legacyUrls": []
+}

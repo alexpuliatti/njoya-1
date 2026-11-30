@@ -1,0 +1,171 @@
+{
+  "id": "52-plus-2",
+  "slug": "52-plus-2",
+  "title": "52+2",
+  "client": "",
+  "date": null,
+  "categories": [
+    "worlds"
+  ],
+  "kind": "design-project",
+  "cover": {
+    "type": "image",
+    "src": "/media/images/93a5a6cbf300524daf45ef99c0f5eb6cba601c45-pf257cef.webp",
+    "previewSrc": "/media/images/93a5a6cbf300524daf45ef99c0f5eb6cba601c45-pf257cef-480.webp",
+    "alt": "Queen of hearts: a red heart-shaped headdress fills a portrait framed in red.",
+    "width": 1654,
+    "height": 2315
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "src": "/media/images/7f5c15f6caa6947be65d550e9d6adf216eff93a4-pf257cef.webp",
+      "previewSrc": "/media/images/7f5c15f6caa6947be65d550e9d6adf216eff93a4-pf257cef-480.avif",
+      "alt": "Ace of spades: a figure in blue stands inside a black cage shaped like a spade.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/8bbf7586c85f3a63865cd48d62b691474d0eb022-pf257cef.webp",
+      "previewSrc": "/media/images/8bbf7586c85f3a63865cd48d62b691474d0eb022-pf257cef-480.webp",
+      "alt": "Two of spades: two figures in blue and pink face one another across a circular fountain.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/6d7eab2b1a6be4ac3df235023329863c527d0bb3-pf257cef.webp",
+      "previewSrc": "/media/images/6d7eab2b1a6be4ac3df235023329863c527d0bb3-pf257cef-480.webp",
+      "alt": "Four of spades: two black-clad figures flank a column of spades.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/79bc08286768787a4d94b8c483d8cd073a1002df-pf257cef.webp",
+      "previewSrc": "/media/images/79bc08286768787a4d94b8c483d8cd073a1002df-pf257cef-480.avif",
+      "alt": "Five of spades: a figure in orange emerges from the top of an oversized black spade.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/d29d38fe447e42d344bb8ecfda6a5c598fd47d3b-pf257cef.webp",
+      "previewSrc": "/media/images/d29d38fe447e42d344bb8ecfda6a5c598fd47d3b-pf257cef-480.webp",
+      "alt": "Jack of spades: a figure in pale armour holds a spear against a pink backdrop.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/e7a39bfffe2ad7547fb72205624e5ef41abc990a-pf257cef.webp",
+      "previewSrc": "/media/images/e7a39bfffe2ad7547fb72205624e5ef41abc990a-pf257cef-480.webp",
+      "alt": "Two of hearts: two figures hold a length of red fabric in the shape of a heart.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/7832daeb3a4acd5d3c0be06b00def6a7a40fbc9a-pf257cef.webp",
+      "previewSrc": "/media/images/7832daeb3a4acd5d3c0be06b00def6a7a40fbc9a-pf257cef-480.webp",
+      "alt": "Five of hearts: blue legs extend below a pink costume covered with doors and hearts.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/a12942a8cf26ed03f3c59211def84982f68784d7-pf257cef.webp",
+      "previewSrc": "/media/images/a12942a8cf26ed03f3c59211def84982f68784d7-pf257cef-480.webp",
+      "alt": "Jack of hearts: blue and red cogwheels surround a figure in a red-framed portrait.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/9cb662bca4fb38d1f89fc3ca72a4a5ce391478d5-pf257cef.webp",
+      "previewSrc": "/media/images/9cb662bca4fb38d1f89fc3ca72a4a5ce391478d5-pf257cef-480.webp",
+      "alt": "King of hearts: a crowned figure sits behind a blue and red structure with heart motifs.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/eb1a3422fa4703edf92494d7eb96c58a341842ad-pf257cef.webp",
+      "previewSrc": "/media/images/eb1a3422fa4703edf92494d7eb96c58a341842ad-pf257cef-480.webp",
+      "alt": "Six of clubs: seated and standing figures hold black club shapes aloft.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/796eb56a767161219501ff513eb0e2ed0600a46c-pf257cef.webp",
+      "previewSrc": "/media/images/796eb56a767161219501ff513eb0e2ed0600a46c-pf257cef-480.webp",
+      "alt": "Nine of clubs: a round house with a red roof and club motifs stands on two legs.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/397e8dba490087562610da5d95b972b9ff71b918-pf257cef.webp",
+      "previewSrc": "/media/images/397e8dba490087562610da5d95b972b9ff71b918-pf257cef-480.webp",
+      "alt": "Queen of clubs: a tall black headdress curls above the figure in a framed portrait.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/35604f8a0825dfe8b2a3030f63b71d6aa038a9ea-pf257cef.webp",
+      "previewSrc": "/media/images/35604f8a0825dfe8b2a3030f63b71d6aa038a9ea-pf257cef-480.avif",
+      "alt": "Three of diamonds: a black-clad figure balances between three red flags.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/ef6a229bfa3d813f80f8c3a0d987d6d6c6e55df7-pf257cef.webp",
+      "previewSrc": "/media/images/ef6a229bfa3d813f80f8c3a0d987d6d6c6e55df7-pf257cef-480.avif",
+      "alt": "Ten of diamonds: a figure and two reflections pose in an ornate three-panel mirror.",
+      "width": 1654,
+      "height": 2315
+    },
+    {
+      "type": "image",
+      "src": "/media/images/bf6a3646d1396f6b4745bd60843cd2946a9e23b3-pf257cef.webp",
+      "previewSrc": "/media/images/bf6a3646d1396f6b4745bd60843cd2946a9e23b3-pf257cef-480.webp",
+      "alt": "Joker: a crowned figure in a spotted costume poses inside a tilted orange frame.",
+      "width": 1654,
+      "height": 2315
+    }
+  ],
+  "credits": [
+    {
+      "role": "creativeDirector",
+      "name": "Ibby Njoya & Julian Song"
+    },
+    {
+      "role": "photographer",
+      "name": "Julian Song"
+    },
+    {
+      "role": "other",
+      "customRole": "Art Direction",
+      "name": "Luiza Chara, Aisha Ahamed, Isabella Gilding"
+    },
+    {
+      "role": "hairStylist",
+      "name": "Zhou Xue Ming"
+    },
+    {
+      "role": "makeupArtist",
+      "name": "Jewel Yang"
+    },
+    {
+      "role": "other",
+      "customRole": "Art Execution",
+      "name": "Youngz, Lu Xinyan, Yuyi Ye, Hazel Dong, Huang Bowen, Deng Maoyu, Bai Yuanxiao, Lu Yao"
+    }
+  ],
+  "tags": [],
+  "legacyUrls": []
+}

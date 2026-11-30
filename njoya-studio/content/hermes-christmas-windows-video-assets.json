@@ -1,0 +1,30 @@
+{
+  "source": "WORLDS/Hermes Christmas Windows 2025/BONDSTREET_V_CUT_03 (1).mov",
+  "input": {
+    "width": 1280,
+    "height": 960,
+    "durationSeconds": 72.333333,
+    "bytes": 66858268,
+    "videoCodec": "hevc",
+    "pixelFormat": "yuvj420p",
+    "audioCodec": "aac",
+    "audioChannels": 2,
+    "audioSampleRate": 48000
+  },
+  "src": "/media/videos/hermes-christmas-windows-5fb00fee4e.mp4",
+  "output": {
+    "width": 1280,
+    "height": 960,
+    "durationSeconds": 72.333333,
+    "bytes": 19267868,
+    "videoCodec": "h264",
+    "pixelFormat": "yuv420p",
+    "audioCodec": "aac",
+    "audioChannels": 2,
+    "audioSampleRate": 48000
+  },
+  "encoding": "H.264, CRF 21, 24 fps, faststart. Full-range HEVC converted to limited-range BT.709. Original stereo AAC copied unchanged. Both source channels contain digital silence throughout.",
+  "audioStreamSha256": "a946c62fa1c049d235109bbbc2b73f7075361ed5865a4b205444e08ae81ef742",
+  "posterSrc": "/media/images/456a6a9f4bf22bea903091aca76cc00aad74a848-pe8c9d63.webp",
+  "posterTimeSeconds": 3
+}

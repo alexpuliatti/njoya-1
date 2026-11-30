@@ -1,0 +1,95 @@
+{
+  "id": "potato-head",
+  "slug": "potato-head",
+  "title": "Potato Head",
+  "client": "Potato Head & Good Times General Store",
+  "date": null,
+  "categories": [
+    "commercials"
+  ],
+  "kind": "edition",
+  "cover": {
+    "type": "image",
+    "src": "/media/images/44c48a5304c2d45fa047477aceb01c7cb130bd8f-pf257cef.webp",
+    "previewSrc": "/media/images/44c48a5304c2d45fa047477aceb01c7cb130bd8f-pf257cef-480.webp",
+    "alt": "A rider carries an enormous sphere of colourful discarded objects on a motorbike.",
+    "width": 2160,
+    "height": 2700
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "src": "/media/images/b4bc1324bf071ea3a98edbc15944540a1629f424-pf257cef.webp",
+      "previewSrc": "/media/images/b4bc1324bf071ea3a98edbc15944540a1629f424-pf257cef-480.webp",
+      "alt": "Two pairs of legs support a woven aeroplane on wet sand, its reflection visible below.",
+      "width": 2160,
+      "height": 2700
+    },
+    {
+      "type": "image",
+      "src": "/media/images/349ca527ba915536a3ca3fc902f5aeac660dbb57-pf257cef.webp",
+      "previewSrc": "/media/images/349ca527ba915536a3ca3fc902f5aeac660dbb57-pf257cef-480.webp",
+      "alt": "Figures draped in bright strips of fabric stand on a dark rock beneath a blue sky.",
+      "width": 2160,
+      "height": 2700
+    },
+    {
+      "type": "image",
+      "src": "/media/images/a6fabe6e35bb14ebabca381d0e7bdb548c50a190-pf257cef.webp",
+      "previewSrc": "/media/images/a6fabe6e35bb14ebabca381d0e7bdb548c50a190-pf257cef-480.webp",
+      "alt": "Three people pose with model planes on a reflective beach.",
+      "width": 2160,
+      "height": 2700
+    },
+    {
+      "type": "image",
+      "src": "/media/images/8f37346f9db183ca1ef315a20d0245d8e62d7988-pf257cef.webp",
+      "previewSrc": "/media/images/8f37346f9db183ca1ef315a20d0245d8e62d7988-pf257cef-480.webp",
+      "alt": "Two riders support a standing figure beneath a suspended white smile amid tropical foliage.",
+      "width": 2160,
+      "height": 2700
+    },
+    {
+      "type": "image",
+      "src": "/media/images/135524b61627c6a8212a1d1507a28702667105e9-pf257cef.webp",
+      "previewSrc": "/media/images/135524b61627c6a8212a1d1507a28702667105e9-pf257cef-480.webp",
+      "alt": "An overhead view of a motorbike carrying a huge ball of discarded objects past pedestrians.",
+      "width": 2160,
+      "height": 2700
+    }
+  ],
+  "credits": [
+    {
+      "role": "creativeDirector",
+      "name": "WeSayHi"
+    },
+    {
+      "role": "other",
+      "customRole": "Art Direction",
+      "name": "Pete Keen"
+    },
+    {
+      "role": "photographer",
+      "name": "Juliann Song"
+    },
+    {
+      "role": "setDesigner",
+      "name": "Ibby Njoya"
+    },
+    {
+      "role": "njoyaTeam",
+      "name": "Luiza Chara, Aisha Ahamed"
+    },
+    {
+      "role": "other",
+      "customRole": "3D Artist",
+      "name": "Kwok Hei Yung"
+    },
+    {
+      "role": "stylist",
+      "name": "Jawara Alleyne"
+    }
+  ],
+  "tags": [],
+  "legacyUrls": []
+}

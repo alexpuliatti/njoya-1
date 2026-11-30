@@ -1,0 +1,105 @@
+{
+  "id": "hermes-christmas-windows-2025",
+  "slug": "hermes-christmas-windows-2025",
+  "title": "Hermès Christmas Windows 2025",
+  "client": "Hermès",
+  "date": null,
+  "categories": [
+    "worlds"
+  ],
+  "kind": "design-project",
+  "cover": {
+    "type": "image",
+    "src": "/media/images/be9715c5cef2a805e9f15691193e24f17be8d7af-pf257cef.webp",
+    "previewSrc": "/media/images/be9715c5cef2a805e9f15691193e24f17be8d7af-pf257cef-480.webp",
+    "alt": "Three illuminated panels appear among painted clouds in a wide Hermès window.",
+    "width": 6008,
+    "height": 4005
+  },
+  "gallery": [
+    {
+      "type": "image",
+      "src": "/media/images/19f13f6a2b0783ae87d1e8f72b75f6c19d61c3cd-pf257cef.webp",
+      "previewSrc": "/media/images/19f13f6a2b0783ae87d1e8f72b75f6c19d61c3cd-pf257cef-480.webp",
+      "alt": "A looping sculptural track winds through clouds in a tall Hermès window.",
+      "width": 4486,
+      "height": 6729
+    },
+    {
+      "type": "image",
+      "src": "/media/images/0f826e2312f90040bb1e5d1d52e7a8f7f24e598c-pf257cef.webp",
+      "previewSrc": "/media/images/0f826e2312f90040bb1e5d1d52e7a8f7f24e598c-pf257cef-480.webp",
+      "alt": "Small architectural forms and a winding path rise from layers of clouds in a display window.",
+      "width": 4358,
+      "height": 6537
+    },
+    {
+      "type": "image",
+      "src": "/media/images/9d1d34153907067cad01e92a0ff4b2f11368a2f9-pf257cef.webp",
+      "previewSrc": "/media/images/9d1d34153907067cad01e92a0ff4b2f11368a2f9-pf257cef-480.webp",
+      "alt": "A wide window below the Hermès sign frames a blue scene within striped borders.",
+      "width": 6774,
+      "height": 4516
+    },
+    {
+      "type": "image",
+      "src": "/media/images/946bb10a2be607a7637eb6f72bff914199f71f30-pf257cef.webp",
+      "previewSrc": "/media/images/946bb10a2be607a7637eb6f72bff914199f71f30-pf257cef-480.webp",
+      "alt": "The Hermès shopfront frames a display of pale clouds and small glowing windows.",
+      "width": 6772,
+      "height": 4515
+    },
+    {
+      "type": "image",
+      "src": "/media/images/9a0c435d2dda4dfbd6eaaadaf5cc7b91c0657f2a-pf257cef.webp",
+      "previewSrc": "/media/images/9a0c435d2dda4dfbd6eaaadaf5cc7b91c0657f2a-pf257cef-480.webp",
+      "alt": "Warm orange windows emerge from layers of pale clouds in a narrow street-facing display.",
+      "width": 3852,
+      "height": 5778
+    },
+    {
+      "type": "image",
+      "src": "/media/images/315669334589bfe0263ea89d07caa2a1c7d5a516-pf257cef.webp",
+      "previewSrc": "/media/images/315669334589bfe0263ea89d07caa2a1c7d5a516-pf257cef-480.webp",
+      "alt": "An open box rests at an angle among cut-out clouds in a tall Hermès window.",
+      "width": 4527,
+      "height": 6790
+    },
+    {
+      "type": "video",
+      "src": "/media/videos/hermes-christmas-windows-5fb00fee4e.mp4",
+      "poster": {
+        "type": "image",
+        "src": "/media/images/456a6a9f4bf22bea903091aca76cc00aad74a848-pe8c9d63.webp",
+        "previewSrc": "/media/images/456a6a9f4bf22bea903091aca76cc00aad74a848-pe8c9d63-480.webp",
+        "alt": "An orange Hermès handbag floats among white clouds against a dark blue sky.",
+        "width": 1280,
+        "height": 960
+      },
+      "alt": "Hermès Bond Street window film featuring an animated journey through clouds, architecture and floating accessories."
+    }
+  ],
+  "credits": [
+    {
+      "role": "creativeDirector",
+      "name": "Ibby Njoya"
+    },
+    {
+      "role": "other",
+      "customRole": "Art Directors",
+      "name": "Luiza Chara, Manu Loca"
+    },
+    {
+      "role": "other",
+      "customRole": "Illustrator",
+      "name": "Engy Saint-Ange"
+    },
+    {
+      "role": "other",
+      "customRole": "Fabrication",
+      "name": "MADE workshop"
+    }
+  ],
+  "tags": [],
+  "legacyUrls": []
+}
