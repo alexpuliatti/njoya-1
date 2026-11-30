@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { shootSettingSchema } from "./shoot-settings.mjs";
 
 export const categoryIdSchema = z.enum([
   "worlds",
@@ -79,6 +80,7 @@ export const workSchema = z
       .regex(/^\d{4}-\d{2}(?:-\d{2})?$/)
       .nullable(),
     categories: z.array(categoryIdSchema).min(1),
+    shootSetting: shootSettingSchema.optional(),
     kind: z.enum(["edition", "design-project"]),
     cover: imageSchema,
     coverVideoPlaybackId: z.string().optional(),

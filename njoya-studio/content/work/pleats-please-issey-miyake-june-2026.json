@@ -8,6 +8,7 @@
     "commercials",
     "exhibition"
   ],
+  "shootSetting": "colour-set-builds",
   "kind": "edition",
   "cover": {
     "type": "image",

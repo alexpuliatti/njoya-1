@@ -8,6 +8,7 @@
     "commercials",
     "motion"
   ],
+  "shootSetting": "colour-set-builds",
   "kind": "edition",
   "cover": {
     "type": "image",

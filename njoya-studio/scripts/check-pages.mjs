@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { assertExportMedia } from "./export-media.mjs";
 import { matchesSearch } from "../lib/content/search.mjs";
+import { shootCategories, shootSettingSchema } from "../lib/content/shoot-settings.mjs";
 
 const output = path.resolve("out");
 const { basePath, origin } = JSON.parse(
@@ -81,6 +82,17 @@ await assertExportMedia({
   output,
   images: (await read("media-variants.json")).images,
 });
+for (const category of shootCategories) {
+  const categoryWorks = works.filter((work) => work.categories.includes(category));
+  for (const setting of shootSettingSchema.options) {
+    const route = `/work/${category}/${setting}`;
+    routes.add(route);
+    const html = await fs.readFile(pagePath(route), "utf8");
+    const cardCount = [...html.matchAll(/aria-roledescription="slide"/g)].length;
+    const expected = categoryWorks.filter((work) => work.shootSetting === setting);
+    assert.equal(cardCount, expected.length, `Incorrect project count on ${route}`);
+  }
+}
 for (const route of routes)
   assert.ok(await exists(pagePath(route)), `Missing static page: ${route}`);
 for (const [url, destination] of Object.entries(aliases)) {

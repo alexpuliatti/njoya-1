@@ -67,6 +67,8 @@ Edit its JSON file under `content/work/`, then rebuild. Preserve `id` and `slug`
 - `tags`: additional useful search terms.
 - `legacyUrls`: existing URLs that must keep working.
 
+For Commercials and Editorials, set `shootSetting` to the dominant visual setting across the gallery. Use `studio` for a white or neutral background with minimal props, `colour-set-builds` for coloured backdrops or prominent set design, and `location` for recognisable interiors or outdoor settings. A project without a setting still appears under All.
+
 The explicit credit role for **Set Design Assistants** is `setDesignAssistants`. Preserve unrelated assistant roles as `assistant`.
 
 Projects are sorted by their actual date, newest first, with undated work last. Dates should reflect the work/publication date, not the upload date. Search matches names, brands, publications, credits, titles and tags, ignoring case, accents and punctuation.

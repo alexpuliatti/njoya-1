@@ -7,6 +7,7 @@
   "categories": [
     "commercials"
   ],
+  "shootSetting": "studio",
   "kind": "edition",
   "cover": {
     "type": "image",

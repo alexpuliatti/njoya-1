@@ -7,6 +7,7 @@
   "categories": [
     "commercials"
   ],
+  "shootSetting": "colour-set-builds",
   "kind": "design-project",
   "cover": {
     "type": "image",

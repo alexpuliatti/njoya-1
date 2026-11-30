@@ -8,6 +8,7 @@
     "commercials",
     "motion"
   ],
+  "shootSetting": "location",
   "kind": "edition",
   "cover": {
     "type": "image",
