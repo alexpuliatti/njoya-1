@@ -35,6 +35,7 @@ export interface NjoyaCarouselItem {
   imageUrl: string;
   cover?: ContentImage;
   imageAlt?: string;
+  shootSettingLabel?: string;
   heroImageUrl?: string;
   gallery?: GalleryEntry[];
   /** Motion category viewers show films without the project's still assets. */

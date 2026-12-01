@@ -14,6 +14,7 @@ import { muxPlaybackUrl } from "@/lib/mux";
 export default function WorkDetail({
   title,
   subtitle,
+  shootSettingLabel,
   backHref,
   backLabel,
   cover,
@@ -23,6 +24,7 @@ export default function WorkDetail({
 }: {
   title: string;
   subtitle?: string;
+  shootSettingLabel?: string;
   backHref: string;
   backLabel: string;
   cover: ContentImage;
@@ -64,6 +66,9 @@ export default function WorkDetail({
         <div className="project-information">
           <p className="eyebrow">{subtitle}</p>
           <h1>{title}</h1>
+          {shootSettingLabel && (
+            <p className="eyebrow">Shoot setting · {shootSettingLabel}</p>
+          )}
           <dl>
             {metadata.map((entry, index) => (
               <div key={`${entry.label}-${index}`}>

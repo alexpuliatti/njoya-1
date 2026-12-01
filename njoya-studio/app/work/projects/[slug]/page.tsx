@@ -6,6 +6,7 @@ import WorkDetail from "@/components/work-detail";
 import {
   getCategories,
   getSite,
+  getShootSettingLabel,
   getWork,
   getWorks,
   workMetadata,
@@ -53,6 +54,7 @@ export default async function ProjectPage({
       gallery={media.gallery}
       heroVideoPlaybackId={media.coverVideoPlaybackId}
       metadata={workMetadata(work)}
+      shootSettingLabel={getShootSettingLabel(work)}
       subtitle={work.client}
       title={work.title}
     />

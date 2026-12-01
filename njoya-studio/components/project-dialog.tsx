@@ -71,6 +71,9 @@ export default function ProjectDialog({
             <div>
               <p className="eyebrow">{item.category}</p>
               <h2 id={titleId}>{item.title}</h2>
+              {item.shootSettingLabel && (
+                <p className="eyebrow">Shoot setting · {item.shootSettingLabel}</p>
+              )}
               {item.subtitle && item.subtitle !== item.title && (
                 <p className="project-dialog-subtitle">{item.subtitle}</p>
               )}

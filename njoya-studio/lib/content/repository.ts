@@ -29,6 +29,7 @@ import {
   responsiveMediaSchema,
 } from "./schema.mjs";
 import { compareWorkDate } from "./order.mjs";
+import { shootSettingLabels } from "./shoot-settings.mjs";
 
 import { creditsToMetadata } from "@/lib/credits";
 
@@ -137,6 +138,10 @@ export const getLabEntries = cache(
       .sort((a, b) => b.date.localeCompare(a.date)),
 );
 
+export function getShootSettingLabel(work: Work) {
+  return work.shootSetting && shootSettingLabels[work.shootSetting];
+}
+
 export function workMetadata(work: Work) {
   return [
     ...(work.client
@@ -164,6 +169,7 @@ export function toCarouselItem(
     imageUrl: work.cover.responsive?.fallback.src ?? work.cover.src,
     cover: work.cover,
     imageAlt: work.cover.alt,
+    shootSettingLabel: getShootSettingLabel(work),
     heroImageUrl: work.cover.src,
     href: `/work/projects/${work.slug}`,
     linkLabel: "View project",
@@ -211,6 +217,7 @@ export const getSearchIndex = cache(async (): Promise<SearchItem[]> => {
       work.title,
       work.client,
       ...work.tags,
+      getShootSettingLabel(work),
       ...work.categories,
       ...workMetadata(work).flatMap((entry) => [entry.label, entry.value]),
       ...work.gallery.flatMap((entry) =>

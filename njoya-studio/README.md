@@ -67,7 +67,7 @@ Edit its JSON file under `content/work/`, then rebuild. Preserve `id` and `slug`
 - `tags`: additional useful search terms.
 - `legacyUrls`: existing URLs that must keep working.
 
-For Commercials and Editorials, set `shootSetting` to the dominant visual setting across the gallery. Use `studio` for a white or neutral background with minimal props, `colour-set-builds` for coloured backdrops or prominent set design, and `location` for recognisable interiors or outdoor settings. A project without a setting still appears under All.
+For Commercials and Editorials, set `shootSetting` to the dominant visual setting across the gallery. Use `studio` for a white or neutral background with minimal props, `colour-set-builds` for coloured backdrops or prominent set design, and `location` for recognisable interiors or outdoor settings. Commercials and Editorials have filters for these settings. Other Work entries can also carry a setting. Assigned settings appear in project details, popups and search. A project without a setting still appears under All in its filterable section.
 
 The explicit credit role for **Set Design Assistants** is `setDesignAssistants`. Preserve unrelated assistant roles as `assistant`.
 
