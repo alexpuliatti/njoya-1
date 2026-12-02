@@ -36,7 +36,6 @@ export default async function CollectionPage({
       <div className="listing-heading">
         <Link href="/work">All work</Link>
         <h1>{collection.title}</h1>
-        <p>{selected.length} projects</p>
       </div>
       <NjoyaCarousel
         items={selected.map((work) =>

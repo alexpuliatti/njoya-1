@@ -36,11 +36,7 @@ export async function renderCategoryListing(
   return (
     <>
       {shootCategories.includes(category.id) ? (
-        <ShootHeading
-          category={category}
-          count={selected.length}
-          setting={setting}
-        />
+        <ShootHeading category={category} setting={setting} />
       ) : (
         <div className="listing-heading">
           <Link className="text-button" href="/work">

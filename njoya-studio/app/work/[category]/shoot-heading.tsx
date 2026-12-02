@@ -13,11 +13,9 @@ import {
 export default function ShootHeading({
   category,
   setting,
-  count,
 }: {
   category: Category;
   setting?: Work["shootSetting"];
-  count: number;
 }) {
   const base = `/work/${category.id}`;
 
@@ -26,12 +24,7 @@ export default function ShootHeading({
       <Link className="text-button" href="/work">
         <ArrowLeft aria-hidden="true" size={15} /> All work
       </Link>
-      <div className={styles.titleRow}>
-        <h1>{category.title}</h1>
-        <span>
-          {count} {count === 1 ? "project" : "projects"}
-        </span>
-      </div>
+      <h1 className={styles.title}>{category.title}</h1>
       <nav
         aria-label={`${category.title} shoot settings`}
         className={styles.filters}
