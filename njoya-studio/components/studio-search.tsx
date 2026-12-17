@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -28,7 +28,6 @@ export default function StudioSearch({
   const { catalog: items, loading, error, retry } = useSearchCatalog();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const titleId = useId();
   const matches = useMemo(
     () => items.filter((item) => matchesSearch(item, query)),
     [items, query],
@@ -38,21 +37,15 @@ export default function StudioSearch({
 
   return (
     <StudioDialog
-      aria-labelledby={titleId}
+      aria-label="Search"
       className="studio-search-dialog"
       initialFocusRef={inputRef}
       instant={instant}
       onClose={onClose}
     >
       <StudioDialogPanel className="studio-search-panel">
-        <header className="studio-search-heading">
-          <div>
-            <p className="eyebrow">The studio index</p>
-            <h2 id={titleId}>Find a world.</h2>
-          </div>
-          <StudioDialogClose label="Close search" />
-        </header>
         <form
+          className="studio-search-form"
           onSubmit={(event) => {
             event.preventDefault();
             if (hasQuery) onSubmit(query.trim());
@@ -65,6 +58,7 @@ export default function StudioSearch({
             value={query}
             onChange={setQuery}
           />
+          <StudioDialogClose label="Close search" />
         </form>
         {!hasQuery && (
           <div className="studio-search-topics">
