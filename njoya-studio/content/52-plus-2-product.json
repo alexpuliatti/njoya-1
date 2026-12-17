@@ -1,0 +1,69 @@
+{
+  "film": "/media/videos/52-plus-2.mp4",
+  "opening": "/media/videos/52-plus-2-opening.mp4",
+  "poster": {
+    "type": "image",
+    "src": "/media/images/c24d171a0cac6a31023f390af9cb5a9df74498cb-pf257cef.webp",
+    "previewSrc": "/media/images/c24d171a0cac6a31023f390af9cb5a9df74498cb-pf257cef-480.avif",
+    "alt": "A white 52+2 playing card box with a black spade, a waving figure and a red sleeve printed with the names Ibby Njoya and Julian Song.",
+    "width": 1600,
+    "height": 1600
+  },
+  "cards": [
+    {
+      "name": "Nine of clubs",
+      "image": {
+        "type": "image",
+        "src": "/media/images/ca585b90f64f4aa5e35f6603e967795f717c196c-pf257cef.webp",
+        "previewSrc": "/media/images/ca585b90f64f4aa5e35f6603e967795f717c196c-pf257cef-480.webp",
+        "alt": "A circular house with a red roof, black clubs and two legs beneath it.",
+        "width": 1001,
+        "height": 1400
+      }
+    },
+    {
+      "name": "Queen of hearts",
+      "image": {
+        "type": "image",
+        "src": "/media/images/b407a486adf8b8ddaf4df6966bb8d1f1ae9e60ff-pf257cef.webp",
+        "previewSrc": "/media/images/b407a486adf8b8ddaf4df6966bb8d1f1ae9e60ff-pf257cef-480.webp",
+        "alt": "A red heart-shaped headdress frames a portrait against a blue sky.",
+        "width": 1001,
+        "height": 1400
+      }
+    },
+    {
+      "name": "Five of spades",
+      "image": {
+        "type": "image",
+        "src": "/media/images/efdfafb3c46aff919ea2f1450fc497c38bc0a1f2-pf257cef.webp",
+        "previewSrc": "/media/images/efdfafb3c46aff919ea2f1450fc497c38bc0a1f2-pf257cef-480.avif",
+        "alt": "A figure in orange waves from the folds of an oversized black spade.",
+        "width": 1001,
+        "height": 1400
+      }
+    },
+    {
+      "name": "King of diamonds",
+      "image": {
+        "type": "image",
+        "src": "/media/images/51abc99f37896695a63c28fd52cd850eb0bb9be1-pf257cef.webp",
+        "previewSrc": "/media/images/51abc99f37896695a63c28fd52cd850eb0bb9be1-pf257cef-480.webp",
+        "alt": "A crowned figure in a geometric blue costume with red diamonds on the sleeves.",
+        "width": 1001,
+        "height": 1400
+      }
+    },
+    {
+      "name": "Joker",
+      "image": {
+        "type": "image",
+        "src": "/media/images/d527ebc343f97d3f009c0bed3bf84f454dee0a14-pf257cef.webp",
+        "previewSrc": "/media/images/d527ebc343f97d3f009c0bed3bf84f454dee0a14-pf257cef-480.webp",
+        "alt": "A crowned figure in a spotted costume dances in a tilted orange frame.",
+        "width": 1001,
+        "height": 1400
+      }
+    }
+  ]
+}

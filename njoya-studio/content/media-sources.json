@@ -5859,5 +5859,47 @@
     "profile": "web",
     "width": 1280,
     "height": 960
+  },
+  "ca585b90f64f4aa5e35f6603e967795f717c196c": {
+    "file": "52-plus-2-nine-of-clubs.png",
+    "localSource": "media/originals/ca585b90f64f4aa5e35f6603e967795f717c196c.png",
+    "originalFilename": "52-plus-2-nine-of-clubs.png",
+    "width": 1001,
+    "height": 1400
+  },
+  "b407a486adf8b8ddaf4df6966bb8d1f1ae9e60ff": {
+    "file": "52-plus-2-queen-of-hearts.png",
+    "localSource": "media/originals/b407a486adf8b8ddaf4df6966bb8d1f1ae9e60ff.png",
+    "originalFilename": "52-plus-2-queen-of-hearts.png",
+    "width": 1001,
+    "height": 1400
+  },
+  "efdfafb3c46aff919ea2f1450fc497c38bc0a1f2": {
+    "file": "52-plus-2-five-of-spades.png",
+    "localSource": "media/originals/efdfafb3c46aff919ea2f1450fc497c38bc0a1f2.png",
+    "originalFilename": "52-plus-2-five-of-spades.png",
+    "width": 1001,
+    "height": 1400
+  },
+  "51abc99f37896695a63c28fd52cd850eb0bb9be1": {
+    "file": "52-plus-2-king-of-diamonds.png",
+    "localSource": "media/originals/51abc99f37896695a63c28fd52cd850eb0bb9be1.png",
+    "originalFilename": "52-plus-2-king-of-diamonds.png",
+    "width": 1001,
+    "height": 1400
+  },
+  "d527ebc343f97d3f009c0bed3bf84f454dee0a14": {
+    "file": "52-plus-2-joker.png",
+    "localSource": "media/originals/d527ebc343f97d3f009c0bed3bf84f454dee0a14.png",
+    "originalFilename": "52-plus-2-joker.png",
+    "width": 1001,
+    "height": 1400
+  },
+  "c24d171a0cac6a31023f390af9cb5a9df74498cb": {
+    "file": "52-plus-2-pack.png",
+    "localSource": "media/originals/c24d171a0cac6a31023f390af9cb5a9df74498cb.png",
+    "originalFilename": "52-plus-2-pack.png",
+    "width": 1600,
+    "height": 1600
   }
 }

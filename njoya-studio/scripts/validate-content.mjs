@@ -6,6 +6,7 @@ import {
   aboutSchema,
   categorySchema,
   collectionSchema,
+  deckSchema,
   homeSchema,
   labSchema,
   siteSchema,
@@ -126,6 +127,11 @@ export async function validateContent({ checkMedia = true } = {}) {
       if (!work.categories.includes(slot.category))
         throw new Error(`Homepage project ${work.slug} is not in ${slot.category}`);
     }
+  const deck = deckSchema.parse(await read("52-plus-2-product.json"));
+  addImage(deck.poster);
+  deck.cards.forEach(({ image }) => addImage(image));
+  videoPaths.add(deck.opening);
+  videoPaths.add(deck.film);
   addImage(about.portrait);
   about.team.forEach((person) => addImage(person.image));
   lab.forEach((entry) => {

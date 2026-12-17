@@ -22,6 +22,7 @@ import {
   aboutSchema,
   categorySchema,
   collectionSchema,
+  deckSchema,
   homeSchema,
   labSchema,
   siteSchema,
@@ -101,6 +102,9 @@ export const getSite = cache(
 export const getHome = cache(
   async (): Promise<HomeContent> =>
     homeSchema.parse(await readJson("home.json")),
+);
+export const getDeck = cache(async () =>
+  withMedia(deckSchema.parse(await readJson("52-plus-2-product.json"))),
 );
 export const getAbout = cache(
   async (): Promise<AboutContent> =>

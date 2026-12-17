@@ -39,6 +39,15 @@ export const imageSchema = z
   })
   .strict();
 const localVideoPath = z.string().regex(/^\/media\/videos\/[a-zA-Z0-9_-]+\.mp4$/);
+export const deckSchema = z
+  .object({
+    film: localVideoPath,
+    opening: localVideoPath,
+    poster: imageSchema,
+    // Left to right in the final frame of the rendered fan.
+    cards: z.array(z.object({ name: z.string().min(1), image: imageSchema })).length(5),
+  })
+  .strict();
 const muxVideoSchema = z
   .object({
     type: z.literal("video"),

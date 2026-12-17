@@ -1,0 +1,609 @@
+:global(html):has(.story) {
+  scroll-behavior: auto;
+}
+
+:global(.studio-main):has(> .story) {
+  padding-bottom: 0;
+}
+
+.story {
+  --top: var(--studio-header-height, 112px);
+  --screen: calc(100svh - var(--top));
+  --art: min(56vw, calc(var(--screen) - 64px), 960px);
+  position: relative;
+  height: calc(var(--screen) + 190svh);
+}
+
+.story[data-still="true"] {
+  height: auto;
+}
+
+.stage {
+  position: sticky;
+  top: var(--top);
+  height: var(--screen);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--art) minmax(0, 1fr);
+  align-items: center;
+  padding: 0 4.4vw;
+}
+
+.title,
+.actions,
+.visual {
+  transform: translateY(-5svh);
+}
+
+.title h1 {
+  margin: 0 0 20px;
+  font-size: clamp(54px, 7vw, 124px);
+  font-weight: 500;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.title p {
+  font-size: clamp(14px, 1.1vw, 18px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.title p + p {
+  margin-top: 5px;
+  color: var(--studio-muted);
+  font-size: clamp(12px, 0.95vw, 15px);
+}
+
+.visual {
+  position: relative;
+  width: var(--art);
+  aspect-ratio: 1;
+  isolation: isolate;
+  user-select: none;
+}
+
+.render,
+.visual video,
+.open,
+.fan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.visual video {
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black 90%, transparent);
+}
+
+.open {
+  inset: 7% 18%;
+  width: auto;
+  height: auto;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+
+.actions {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.actions button {
+  padding-inline: 4px;
+  gap: 14px;
+  color: var(--studio-text);
+  font-size: 14px;
+  font-weight: 400;
+  transition:
+    transform 150ms var(--studio-ease),
+    color 150ms ease;
+}
+
+.actions button + button {
+  color: var(--studio-muted);
+}
+
+.cardIcon rect {
+  transform-origin: 12px 17px;
+  transition: transform 180ms var(--studio-ease);
+}
+
+.cardIcon rect:first-child {
+  transform: rotate(-19deg) translateX(-2px);
+}
+
+.cardIcon rect:nth-child(2) {
+  transform: rotate(19deg) translateX(2px);
+}
+
+.actions button + button svg {
+  margin-inline: 3px;
+  transition: transform 160ms var(--studio-ease);
+}
+
+.render {
+  transition: transform 170ms var(--studio-ease);
+}
+
+.fan {
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 31% 30% at 56% 59%,
+    #10070299,
+    transparent
+  );
+}
+
+.fan[aria-hidden="false"] {
+  pointer-events: auto;
+}
+
+/* Blend the rendered spread into separate, independently movable cards. */
+.visual[data-interactive="true"] .fan {
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+.visual[data-interactive="true"] .render {
+  visibility: hidden;
+  transition: visibility 0s 160ms;
+}
+
+/* The buttons follow the five projected card outlines, back to front. */
+.fan button {
+  position: absolute;
+  top: 54.6%;
+  width: 26.4%;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  transform: translate(-50%, -50%) rotate(var(--angle));
+  background: transparent;
+  border: 0;
+  border-radius: 4.6% / 3.3%;
+  cursor: zoom-in;
+}
+
+.fan button > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    0 1px 1px #28170728,
+    0 6px 20px #160b0426,
+    0 20px 44px #12080414;
+  transition: transform 190ms var(--studio-ease);
+}
+
+/* Continue the soft light falloff across the printed paper. */
+.fan button > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #ffd8ab0c, #4b2b1914);
+}
+
+.fan button:first-child {
+  left: 23.8%;
+  width: 26.5%;
+  --angle: -28deg;
+}
+
+.fan button:first-child > span::after {
+  background: linear-gradient(155deg, #30170740, transparent 62%);
+}
+
+.fan button:nth-child(2) {
+  left: 36.75%;
+  width: 26.84%;
+  --angle: -14deg;
+}
+
+.fan button:nth-child(3) {
+  top: 45.68%;
+  left: 50%;
+  z-index: 2;
+  width: 27%;
+  --angle: 0deg;
+}
+
+.fan button:nth-child(4) {
+  left: 63.17%;
+  width: 26.68%;
+  --angle: 14deg;
+}
+
+.fan button:last-child {
+  left: 76%;
+  --angle: 28deg;
+}
+
+.fan button:last-child > span::after {
+  background: linear-gradient(90deg, #29181026, #2b130b4d);
+}
+
+.fan button:nth-child(even) {
+  top: 48.57%;
+  z-index: 1;
+}
+
+.fan button:focus-visible {
+  outline: none;
+}
+
+.fan button:focus-visible > span {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 4px;
+}
+
+.fan button[data-highlighted="true"]:focus-visible > span {
+  transform: translateY(-10%);
+  transition: none;
+}
+
+.guide button,
+.guide button svg,
+.paging button svg {
+  transition:
+    transform 160ms var(--studio-ease),
+    color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actions button:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--studio-accent);
+  }
+
+  .actions button:hover .cardIcon rect:first-child {
+    transform: rotate(-32deg) translateX(-3px);
+  }
+
+  .actions button:hover .cardIcon rect:nth-child(2) {
+    transform: rotate(32deg) translateX(3px);
+  }
+
+  .actions button + button:hover svg,
+  .paging button:last-child:hover svg {
+    transform: translateX(2px);
+  }
+
+  .paging button:first-child:hover svg {
+    transform: translateX(-2px);
+  }
+
+  .guide button:hover {
+    color: var(--studio-text);
+  }
+
+  .guide button:hover svg {
+    transform: translateY(2px);
+  }
+
+  .guide p + button:hover svg {
+    transform: translateY(-2px);
+  }
+
+  .fan button[data-highlighted="true"]:hover > span {
+    transform: translateY(-13%) scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visual:has(.open:active) .render,
+  .guide button:active {
+    transform: scale(0.975);
+  }
+
+  .fan button:active > span {
+    transform: translateY(-7%) scale(0.98);
+  }
+}
+
+.guide {
+  position: absolute;
+  bottom: max(32px, 4svh);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 120px;
+  text-align: center;
+  color: var(--studio-muted);
+  font-size: 12px;
+}
+
+.guide p {
+  color: var(--studio-text);
+  font-size: 14px;
+}
+
+.guide button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.track {
+  height: 1px;
+  background: var(--studio-line);
+}
+
+.track > div {
+  height: 100%;
+  background: var(--studio-text);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+dialog.lightbox {
+  padding: 0;
+}
+
+dialog.lightbox::backdrop {
+  background: var(--studio-bg);
+}
+
+.lightbox .viewer {
+  display: grid;
+  place-items: center;
+  place-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.viewer > * {
+  pointer-events: auto;
+}
+
+.viewer > button {
+  position: absolute;
+  z-index: 3;
+  top: max(20px, env(safe-area-inset-top));
+  right: 4.4vw;
+}
+
+.cardDialog {
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
+}
+
+/* Tilt the entire carousel so its edges and shadow stay free of the crop. */
+.tilt {
+  position: relative;
+  width: min(84vw, 50svh, 640px);
+  aspect-ratio: 5 / 7;
+  perspective: 1100px;
+  border-radius: 4.6% / 3.3%;
+}
+
+.face {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  border-radius: inherit;
+  overflow: hidden;
+  touch-action: pinch-zoom;
+  box-shadow: 0 12px 26px #12080336;
+  user-select: none;
+  cursor: grab;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cardDialog .viewer {
+    gap: clamp(20px, 3svh, 42px);
+  }
+
+  .face:hover :global(.surface-light) {
+    opacity: 0.8;
+  }
+}
+
+.face:active {
+  cursor: grabbing;
+}
+
+.slides {
+  height: 100%;
+  display: flex;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  margin-right: 20px;
+  overflow: hidden;
+  border-radius: 4.6% / 3.3%;
+}
+
+.paging {
+  display: flex;
+  width: 100%;
+  min-width: min(84vw, 268px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.paging p > span {
+  display: block;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--studio-muted);
+  margin-top: 4px;
+}
+
+.hint::before {
+  content: "·";
+  margin: 0 7px;
+}
+
+.hint span:last-child {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint span:first-child {
+    display: none;
+  }
+
+  .hint span:last-child {
+    display: inline;
+  }
+}
+
+.film {
+  width: min(100vw, 88svh, 1280px);
+  aspect-ratio: 1;
+}
+
+@media (max-width: 767px) {
+  .story {
+    --art: min(100vw, 54svh);
+  }
+
+  .stage {
+    padding: 0 0 max(76px, calc(62px + env(safe-area-inset-bottom)));
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(2px, 1.6svh, 18px);
+  }
+
+  .title,
+  .actions,
+  .visual {
+    transform: none;
+  }
+
+  .title {
+    text-align: center;
+  }
+
+  .title h1 {
+    margin-bottom: 8px;
+    font-size: clamp(42px, 7svh, 72px);
+  }
+
+  .title p {
+    font-size: 14px;
+  }
+
+  .title p + p {
+    margin-top: 2px;
+  }
+
+  .actions {
+    justify-self: center;
+    flex-direction: row;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .actions button {
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .guide {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .guide p {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 640px) and (max-width: 767px) {
+  .story {
+    --art: min(92vw, 44svh);
+  }
+
+  .stage {
+    gap: 0;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .story {
+    --art: min(44vw, calc(var(--screen) - 50px));
+  }
+
+  .stage {
+    grid-template-columns: 1fr var(--art) 1fr;
+    padding: 0 4vw 56px;
+    gap: 0;
+  }
+
+  .title {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .title h1 {
+    margin-bottom: 6px;
+    font-size: 42px;
+  }
+
+  .title p {
+    font-size: 12px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-self: end;
+    gap: 0;
+  }
+
+  .title,
+  .actions,
+  .visual {
+    transform: none;
+  }
+
+  .guide {
+    bottom: 8px;
+  }
+
+  .guide p {
+    display: inline;
+    margin-right: 16px;
+  }
+
+  .lightbox .viewer {
+    gap: 4px;
+  }
+
+  .tilt {
+    width: 46svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    height: auto;
+  }
+
+  .guide,
+  .visual video {
+    display: none;
+  }
+}
