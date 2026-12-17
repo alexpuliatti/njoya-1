@@ -31,6 +31,7 @@ const routes = new Set([
   "/work",
   "/about",
   "/lab",
+  "/products",
   "/search",
   "/shoots",
   "/design-projects",

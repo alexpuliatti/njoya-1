@@ -21,10 +21,9 @@ const [works, collections, categories, aliases, site] = await Promise.all([
   read("site.json"),
 ]);
 const cases = [
-  ...["/", "/work", "/about", "/lab", "/search?q=Rihanna"].map((url) => ({
-    url,
-    status: 200,
-  })),
+  ...["/", "/work", "/about", "/lab", "/products", "/search?q=Rihanna"].map(
+    (url) => ({ url, status: 200 }),
+  ),
   ...categories.map((category) => ({
     url: `/work/${category.id}`,
     status: 200,

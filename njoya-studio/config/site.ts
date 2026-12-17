@@ -1,6 +1,7 @@
 const navigation = [
   { label: "WORK", href: "/work" },
   { label: "LAB", href: "/lab" },
+  { label: "OBJECTS", href: "/products" },
   { label: "ABOUT", href: "/about" },
 ];
 
