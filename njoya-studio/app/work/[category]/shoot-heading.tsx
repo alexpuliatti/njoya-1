@@ -14,14 +14,12 @@ import { ArchiveListContext } from "@/components/archive-controls";
 
 export default function ArchiveHeading({
   category,
-  count,
   filters,
   title,
   children,
 }: {
   category: string;
-  count: number;
-  filters: { id: string; label: string; count: number }[];
+  filters: { id: string; label: string }[];
   title: string;
   children: ReactNode;
 }) {
@@ -29,7 +27,6 @@ export default function ArchiveHeading({
   const [list, setList] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const base = `/work/${category}`;
-  const total = filters.find((f) => f.id === selected)?.count ?? count;
 
   // The layout stays mounted across filter routes, so the highlight can slide
   // to the measured label without replacing the archive's navigation.
@@ -79,10 +76,7 @@ export default function ArchiveHeading({
           </div>
         </div>
         <div className={styles.heading}>
-          <h1>
-            {title}
-            <sup aria-live="polite">{String(total).padStart(2, "0")}</sup>
-          </h1>
+          <h1>{title}</h1>
           {filters.length > 0 && (
             <nav
               ref={nav}
