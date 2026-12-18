@@ -266,7 +266,6 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
-.statement-card,
 .project-card,
 .category-card {
   height: clamp(390px, 64svh, 720px);
@@ -275,14 +274,6 @@ button:disabled {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(24px, 3vw, 48px);
-  border: 1px solid var(--studio-line);
-  border-radius: 22px;
-  background: rgba(244, 239, 231, 0.015);
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease;
 }
 .statement-card h1 {
   margin: 0 0 24px;
@@ -302,19 +293,6 @@ button:disabled {
   line-height: 1.7;
   color: var(--studio-muted);
   text-wrap: pretty;
-}
-.statement-topline {
-  position: absolute;
-  top: 27px;
-  left: clamp(24px, 3vw, 48px);
-  right: 27px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--studio-muted);
 }
 .project-carousel {
   position: relative;
@@ -536,7 +514,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   object-fit: cover;
   transition: transform 280ms var(--studio-ease);
 }
-.statement-topline svg,
 .text-button svg,
 .contact-list a svg {
   flex-shrink: 0;
@@ -995,11 +972,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   .studio-navigation a:hover {
     color: var(--studio-accent);
   }
-  .statement-card:hover {
-    background: var(--studio-surface);
-    border-color: rgba(244, 239, 231, 0.2);
-  }
-  .statement-card:hover .statement-topline svg,
   .contact-list a:hover svg {
     transform: translate(2px, -2px);
   }
@@ -1044,7 +1016,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
     height: 100%;
     min-height: 0;
   }
-  .has-statement .statement-card,
   .has-statement .project-card {
     height: var(--home-card-height);
   }
@@ -1071,9 +1042,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   .has-statement {
     gap: 20px;
   }
-  .statement-card {
-    padding: 24px;
-  }
   .statement-card h1 {
     font-size: 37px;
   }
@@ -1094,9 +1062,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   }
   .about-page .newsletter-signup {
     justify-self: center;
-  }
-  .statement-topline {
-    left: 24px;
   }
   .project-track {
     margin-left: -20px;
@@ -1233,11 +1198,7 @@ html[data-njoya-intro="skip"] .intro-overlay {
     }
   }
   .statement-card {
-    height: auto;
     padding: 4px 0 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
   }
   .statement-card h1 {
     font-size: clamp(38px, 11.5vw, 52px);
@@ -1264,9 +1225,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
     font-size: 13px;
     line-height: 1.6;
     font-weight: 400;
-  }
-  .statement-topline {
-    display: none;
   }
   .project-card {
     height: clamp(330px, 62svh, 600px);
