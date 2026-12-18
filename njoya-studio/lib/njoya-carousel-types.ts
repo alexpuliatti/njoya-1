@@ -17,6 +17,8 @@ export interface SearchItem {
   href: string;
   imageUrl: string;
   searchText: string;
+  year?: string;
+  previewUrl?: string;
 }
 
 export interface NjoyaCarouselMetadata {
@@ -25,6 +27,7 @@ export interface NjoyaCarouselMetadata {
 }
 
 export interface NjoyaCarouselItem {
+  year?: string;
   id: string;
   title: string;
   subtitle: string;

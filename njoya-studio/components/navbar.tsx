@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Instagram, Search } from "lucide-react";
+import { Instagram, Menu, Search } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { useSearch } from "./search-provider";
-import { StudioButton, StudioIconButton } from "./ui/studio-button";
+import { StudioButton } from "./ui/studio-button";
 
 import { siteConfig } from "@/config/site";
 import Image from "@/components/studio-image";
@@ -50,6 +50,8 @@ export function Navbar({ instagram }: { instagram: string }) {
     };
   }, []);
 
+  if (pathname.startsWith("/work/projects/")) return null;
+
   const sectionLinks = siteConfig.navItems.map(({ href, label }) => (
     <Link
       key={href}
@@ -88,16 +90,21 @@ export function Navbar({ instagram }: { instagram: string }) {
       <div className="header-actions">
         {!isHome && (
           <details ref={menuRef} className="section-menu">
-            <summary ref={menuButtonRef}>Menu</summary>
+            <summary ref={menuButtonRef} aria-label="Menu">
+              <Menu size={20} strokeWidth={1.6} />
+            </summary>
             <nav aria-label="Mobile navigation">{sectionLinks}</nav>
           </details>
         )}
-        <StudioIconButton
-          label="Search work, people and credits"
+        <StudioButton
+          aria-keyshortcuts="Meta+k Control+k"
+          aria-label="Search work, people and credits"
+          className="header-search"
           onClick={(event) => search?.openSearch(event.detail === 0)}
         >
           <Search size={20} strokeWidth={1.6} />
-        </StudioIconButton>
+          <kbd aria-hidden="true">⌘ K</kbd>
+        </StudioButton>
         <StudioButton asChild className="studio-icon-button">
           <a
             aria-label="Njoya Studios on Instagram"

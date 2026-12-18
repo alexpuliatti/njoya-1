@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
-import Link from "next/link";
 
 import styles from "../lab.module.css";
 
+import BackLink from "@/components/ui/back-link";
 import { getLabEntries } from "@/lib/content/repository";
 import LabCaseStudy from "@/components/lab-case-study";
 import MediaGallery from "@/components/media-gallery";
@@ -43,9 +43,7 @@ export default async function LabEntryPage({
 
   return (
     <div className={styles.detail}>
-      <Link className={`text-button ${styles.back}`} href="/lab">
-        ← Back to Lab
-      </Link>
+      <BackLink className={styles.back} href="/lab" label="Lab" />
       <LabCaseStudy priority entry={entry} heading="h1" />
       {entry.gallery.length > 1 ? (
         <MediaGallery entries={entry.gallery.slice(1)} />

@@ -35,6 +35,9 @@ export default function CategoryBrowser({
       className="category-stage"
       style={{ "--category-count": categoryCount } as CSSProperties}
     >
+      <h1>
+        All work<sup>{String(categoryCount).padStart(2, "0")}</sup>
+      </h1>
       <div ref={track} className="category-track">
         {children}
       </div>

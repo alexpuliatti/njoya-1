@@ -8,6 +8,7 @@ import type {
 
 import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ArrowUpRight, Columns2, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import Image from "./studio-image";
@@ -32,6 +33,7 @@ interface Props {
   previewPaused?: boolean;
   priority?: boolean;
   home?: boolean;
+  listIndex?: number;
   introDelay?: number;
   introState?: TiltedCardEntry;
 }
@@ -58,6 +60,7 @@ export default function NjoyaCarouselCard({
   previewPaused = false,
   priority = false,
   home = false,
+  listIndex,
   introDelay = 0,
   introState = "animate",
 }: Props) {
@@ -266,6 +269,7 @@ export default function NjoyaCarouselCard({
     );
   }
 
+  const count = item.gallery?.length ?? 0;
   const card = (
     <div
       aria-haspopup="dialog"
@@ -283,6 +287,11 @@ export default function NjoyaCarouselCard({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+      {listIndex !== undefined && (
+        <span className="row-number">
+          {String(listIndex + 1).padStart(2, "0")}
+        </span>
+      )}
       <div
         ref={morphRef}
         className="project-card-media relative h-full w-full overflow-hidden"
@@ -296,7 +305,11 @@ export default function NjoyaCarouselCard({
           className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-top"
           image={item.cover}
           priority={priority}
-          sizes={`(max-width: 767px) ${coverSize("84vw", home ? "max(228px, calc(100svh - 380px))" : "clamp(330px, 62svh, 600px)", item.cover)}, (max-width: 1023px) ${coverSize("45vw", "clamp(390px, 64svh, 720px)", item.cover)}, ${coverSize("32vw", "clamp(390px, 64svh, 720px)", item.cover)}`}
+          sizes={
+            listIndex !== undefined
+              ? "64px"
+              : `(max-width: 767px) ${coverSize("84vw", home ? "max(228px, calc(100svh - 380px))" : "clamp(330px, 62svh, 600px)", item.cover)}, (max-width: 1023px) ${coverSize("45vw", "clamp(390px, 64svh, 720px)", item.cover)}, ${coverSize("32vw", "clamp(390px, 64svh, 720px)", item.cover)}`
+          }
           src={assetPath(item.imageUrl)}
           style={{ borderRadius: "var(--studio-radius)" }}
         />
@@ -318,10 +331,11 @@ export default function NjoyaCarouselCard({
           />
         )}
 
-        {/* 3. Bottom gradient */}
+        {/* Keep the gradient behind the overlaid home titles only. */}
         <div
           ref={gradRef}
           className="pointer-events-none absolute inset-0 z-[1]"
+          hidden={!home}
           style={{
             background:
               "linear-gradient(180deg, transparent 35%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.75) 75%, rgba(0,0,0,0.97) 100%)",
@@ -331,16 +345,38 @@ export default function NjoyaCarouselCard({
 
         {/* 4. Card info */}
         <SurfaceLight />
-        <div className="project-card-info absolute bottom-0 left-0 right-0 z-[2]">
-          <div className="project-card-category">{item.category}</div>
-          {item.subtitle && item.type === "design-project" && (
-            <div className="project-card-title">{item.subtitle}</div>
-          )}
-          {item.type === "shoot" && (
-            <div className="project-card-title">{item.title}</div>
-          )}
-        </div>
+        {home ? (
+          <div className="project-card-info absolute bottom-0 left-0 right-0 z-[2]">
+            <div className="project-card-category">{item.category}</div>
+            {item.subtitle && item.type === "design-project" && (
+              <div className="project-card-title">{item.subtitle}</div>
+            )}
+            {item.type === "shoot" && (
+              <div className="project-card-title">{item.title}</div>
+            )}
+          </div>
+        ) : (
+          listIndex === undefined &&
+          count > 0 && (
+            <span className="archive-quantity">
+              {item.videoOnly ? <Play size={13} /> : <Columns2 size={14} />}
+              {String(count).padStart(2, "0")}
+            </span>
+          )
+        )}
       </div>
+      {!home && (
+        <div className="archive-caption">
+          <span>{item.title}</span>
+          {listIndex !== undefined && (
+            <>
+              <small>{item.shootSettingLabel ?? item.category}</small>
+              <small>{item.year}</small>
+            </>
+          )}
+          <ArrowUpRight aria-hidden="true" size={19} strokeWidth={1.65} />
+        </div>
+      )}
     </div>
   );
 

@@ -26,7 +26,7 @@ type DialogContextValue = {
 const DialogContext = createContext<DialogContextValue | null>(null);
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-function useDialog() {
+export function useStudioDialog() {
   const context = useContext(DialogContext);
 
   if (!context)
@@ -169,7 +169,7 @@ export function StudioDialog({
         ],
         260,
       );
-      if (source && hero && target) {
+      if (source && hero && target?.width && target.height) {
         const from = source.image.getBoundingClientRect();
 
         source.image.style.visibility = "hidden";
@@ -207,9 +207,12 @@ export function StudioDialog({
       const canReturn =
         from &&
         to &&
+        from.width > 0 &&
+        from.height > 0 &&
         from.bottom > 0 &&
         from.top < window.innerHeight &&
         to.width > 0 &&
+        to.height > 0 &&
         to.bottom > 0 &&
         to.top < window.innerHeight;
       const fade = play(panel, [{ opacity }, { opacity: 0 }], 180);
@@ -245,6 +248,8 @@ export function StudioDialog({
         ref={dialogRef}
         className={`studio-dialog ${className}`}
         onCancel={(event) => {
+          // Escape belongs to the topmost dialog, including nested image zoom.
+          if (event.target !== event.currentTarget) return;
           event.preventDefault();
           close(true);
         }}
@@ -259,7 +264,7 @@ export function StudioDialogPanel({
   className = "",
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  const { panelRef } = useDialog();
+  const { panelRef } = useStudioDialog();
 
   return (
     <div
@@ -274,7 +279,7 @@ export function StudioDialogHero({
   className = "",
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  const { heroRef } = useDialog();
+  const { heroRef } = useStudioDialog();
 
   return (
     <div
@@ -290,7 +295,7 @@ export function StudioDialogClose({
 }: {
   label?: string;
 }) {
-  const { close } = useDialog();
+  const { close } = useStudioDialog();
 
   return (
     <StudioCloseButton

@@ -6,11 +6,9 @@ import WorkDetail from "@/components/work-detail";
 import {
   getCategories,
   getSite,
-  getShootSettingLabel,
   getWork,
   getWorks,
-  workMetadata,
-  workMedia,
+  toCarouselItem,
 } from "@/lib/content/repository";
 
 export const dynamicParams = false;
@@ -44,19 +42,12 @@ export default async function ProjectPage({
 
   if (!work) notFound();
   const category = categories.find((entry) => entry.id === work.categories[0]);
-  const media = workMedia(work, site.videoPlaybackEnabled);
 
   return (
     <WorkDetail
       backHref={`/work/${category?.id ?? "worlds"}`}
       backLabel={category?.title ?? "Work"}
-      cover={work.cover}
-      gallery={media.gallery}
-      heroVideoPlaybackId={media.coverVideoPlaybackId}
-      metadata={workMetadata(work)}
-      shootSettingLabel={getShootSettingLabel(work)}
-      subtitle={work.client}
-      title={work.title}
+      item={toCarouselItem(work, categories, site.videoPlaybackEnabled)}
     />
   );
 }

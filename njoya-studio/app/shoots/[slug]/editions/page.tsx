@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 
+import BackLink from "@/components/ui/back-link";
 import NjoyaCarousel from "@/components/njoya-carousel";
 import {
   getCategories,
@@ -34,7 +34,7 @@ export default async function CollectionPage({
   return (
     <>
       <div className="listing-heading">
-        <Link href="/work">All work</Link>
+        <BackLink href="/work" label="All work" />
         <h1>{collection.title}</h1>
       </div>
       <NjoyaCarousel

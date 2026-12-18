@@ -1,5 +1,8 @@
 import "@/styles/globals.css";
 import "@/styles/studio-components.css";
+import "@/styles/work.css";
+import "@/styles/viewer.css";
+import "@/styles/search.css";
 import type { Metadata, Viewport } from "next";
 
 import { Providers } from "./providers";

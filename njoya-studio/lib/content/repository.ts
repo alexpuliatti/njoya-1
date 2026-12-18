@@ -170,6 +170,7 @@ export function toCarouselItem(
     id: work.id,
     title: work.title,
     subtitle: work.client,
+    year: work.date?.slice(0, 4),
     imageUrl: work.cover.responsive?.fallback.src ?? work.cover.src,
     cover: work.cover,
     imageAlt: work.cover.alt,
@@ -202,7 +203,9 @@ export function workMedia(work: Work, videoPlaybackEnabled = false) {
       : undefined,
     gallery: videoPlaybackEnabled
       ? work.gallery
-      : work.gallery.filter((entry) => entry.type !== "video" || "src" in entry),
+      : work.gallery.filter(
+          (entry) => entry.type !== "video" || "src" in entry,
+        ),
   };
 }
 export const getSearchIndex = cache(async (): Promise<SearchItem[]> => {
@@ -217,6 +220,9 @@ export const getSearchIndex = cache(async (): Promise<SearchItem[]> => {
         ?.title ?? "Work",
     href: `/work/projects/${work.slug}`,
     imageUrl: work.cover.previewSrc,
+    year: work.date?.slice(0, 4),
+    previewUrl: work.cover.responsive?.variants.find((v) => v.width >= 900)
+      ?.src,
     searchText: [
       work.title,
       work.client,

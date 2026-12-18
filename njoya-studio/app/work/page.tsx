@@ -34,26 +34,22 @@ export default async function WorkPage() {
             className="category-card"
             href={`/work/${category.id}`}
           >
-            {cover && (
-              <Image
-                fill
-                alt={cover.alt}
-                image={cover}
-                priority={index < 3}
-                sizes={`(max-width: 767px) ${coverSize(mobileCardWidth, mobileCardHeight, cover)}, (max-width: 1023px) ${coverSize(tabletCardWidth, tabletCardHeight, cover)}, ${coverSize(desktopCardWidth, desktopCardHeight, cover)}`}
-                src={assetPath(cover.src)}
-              />
-            )}
-            <span className="category-shade" />
-            <span className="category-card-top">
-              0{index + 1} <ArrowUpRight size={21} />
+            <span className="category-art">
+              {cover && (
+                <Image
+                  fill
+                  alt={cover.alt}
+                  image={cover}
+                  priority={index < 3}
+                  sizes={`(max-width: 767px) ${coverSize(mobileCardWidth, mobileCardHeight, cover)}, (max-width: 1023px) ${coverSize(tabletCardWidth, tabletCardHeight, cover)}, ${coverSize(desktopCardWidth, desktopCardHeight, cover)}`}
+                  src={assetPath(cover.src)}
+                />
+              )}
             </span>
-            <span className="category-card-info">
-              <span className="category-name">{category.title}</span>
-              <span className="category-description">
-                {category.description}
-              </span>
+            <span className="archive-caption">
+              {category.title} <ArrowUpRight aria-hidden="true" size={19} />
             </span>
+            <span className="sr-only">{category.description}</span>
           </Link>
         );
       })}

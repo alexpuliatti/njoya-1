@@ -2,126 +2,53 @@
 
 import type { NjoyaClickPayload } from "@/lib/njoya-carousel-types";
 
-import { useId } from "react";
-import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-
-import Image from "./studio-image";
-import MediaGallery from "./media-gallery";
-import StudioVideo from "./studio-video";
-import { StudioButton } from "./ui/studio-button";
 import {
   StudioDialog,
-  StudioDialogClose,
-  StudioDialogHero,
   StudioDialogPanel,
+  useStudioDialog,
 } from "./ui/studio-dialog";
+import WorkDetail from "./work-detail";
 
-import { assetPath } from "@/lib/asset-path";
-import { panelImageSize } from "@/lib/image-sources";
-import { muxPlaybackUrl } from "@/lib/mux";
+function ProjectPanel({
+  item,
+  backLabel,
+}: {
+  item: NjoyaClickPayload["item"];
+  backLabel: string;
+}) {
+  const { close } = useStudioDialog();
+
+  return (
+    <WorkDetail backLabel={backLabel} item={item} onBack={() => close()} />
+  );
+}
 
 export default function ProjectDialog({
   clickPayload,
+  backLabel,
   onClose,
 }: {
   clickPayload: NjoyaClickPayload | null;
+  backLabel: string;
   onClose: () => void;
 }) {
-  const titleId = useId();
-
   if (!clickPayload) return null;
   const { item, imgEl, instant } = clickPayload;
-  const gallery = item.gallery ?? [];
+  const first = item.gallery?.[0];
+  const matchesCover =
+    !first || (first.type !== "video" && first.src === item.cover?.src);
 
   return (
     <StudioDialog
       key={item.id}
-      aria-labelledby={titleId}
+      aria-label={item.title}
       className="project-dialog"
-      source={{ image: imgEl, instant }}
+      instant={instant}
+      source={matchesCover ? { image: imgEl, instant } : undefined}
       onClose={onClose}
     >
-      <StudioDialogPanel className="project-dialog-panel">
-        <header className="project-dialog-toolbar">
-          <StudioDialogClose label="Close project" />
-        </header>
-        <div className="project-dialog-overview">
-          <StudioDialogHero>
-            <Image
-              fill
-              priority
-              alt={item.imageAlt ?? item.title}
-              image={item.cover}
-              sizes={panelImageSize(item.cover)}
-              src={assetPath(item.heroImageUrl ?? item.imageUrl)}
-            />
-            {!item.videoOnly && item.coverVideoPlaybackId && (
-              <StudioVideo
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="project-dialog-video"
-                src={muxPlaybackUrl(item.coverVideoPlaybackId)}
-              />
-            )}
-          </StudioDialogHero>
-          <aside className="project-dialog-information">
-            <div>
-              <p className="eyebrow">{item.category}</p>
-              <h2 id={titleId}>{item.title}</h2>
-              {item.shootSettingLabel && (
-                <p className="eyebrow">Shoot setting · {item.shootSettingLabel}</p>
-              )}
-              {item.subtitle && item.subtitle !== item.title && (
-                <p className="project-dialog-subtitle">{item.subtitle}</p>
-              )}
-            </div>
-            {item.metadata.length > 0 && (
-              <details open className="project-credits">
-                <summary>
-                  Project credits{" "}
-                  <span>{String(item.metadata.length).padStart(2, "0")}</span>
-                </summary>
-                <dl>
-                  {item.metadata.map((credit, index) => (
-                    <div key={`${credit.label}-${index}`}>
-                      <dt>{credit.label}</dt>
-                      <dd>{credit.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            )}
-            <div className="project-dialog-links">
-              {gallery.length > 0 && (
-                <span className="project-gallery-cue">
-                  <ArrowDown size={14} /> Explore the project below
-                </span>
-              )}
-              {item.href && (
-                <StudioButton asChild variant="outline">
-                  <Link href={item.href}>
-                    Project page <ArrowUpRight size={15} />
-                  </Link>
-                </StudioButton>
-              )}
-            </div>
-          </aside>
-        </div>
-        {gallery.length > 0 && (
-          <section
-            aria-label="Project gallery"
-            className="project-dialog-gallery"
-          >
-            <MediaGallery
-              autoplayPreviews={item.videoOnly}
-              entries={gallery}
-              maxWidth={780}
-            />
-          </section>
-        )}
+      <StudioDialogPanel className="viewer-panel">
+        <ProjectPanel backLabel={backLabel} item={item} />
       </StudioDialogPanel>
     </StudioDialog>
   );

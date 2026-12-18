@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import styles from "../motion.module.css";
 
+import BackLink from "@/components/ui/back-link";
 import ExplorerLetterStudy from "@/components/explorer-letter-study";
 import { getSite } from "@/lib/content/repository";
 
@@ -19,10 +20,7 @@ export default async function ExplorerMotionPage() {
   return (
     <div className={styles.page}>
       <div className={styles.topline}>
-        <Link className={styles.back} href="/motion">
-          <ArrowLeft aria-hidden="true" size={14} />
-          Back to the builder
-        </Link>
+        <BackLink href="/motion" label="The builder" />
         <span className={styles.study}>Motion study / 02</span>
       </div>
 

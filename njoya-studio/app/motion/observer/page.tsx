@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import styles from "../motion.module.css";
+
 import local from "./observer.module.css";
 
+import BackLink from "@/components/ui/back-link";
 import ObserverStudy from "@/components/observer-study";
 import { getLabEntries } from "@/lib/content/repository";
 
@@ -23,9 +25,7 @@ export default async function ObserverMotionPage() {
   return (
     <div className={styles.page}>
       <div className={styles.topline}>
-        <Link className={styles.back} href="/motion/explorer">
-          <ArrowLeft aria-hidden="true" size={14} /> Back to the explorer
-        </Link>
+        <BackLink href="/motion/explorer" label="The explorer" />
         <span className={styles.study}>Motion study / 03</span>
       </div>
       <div className={styles.layout}>

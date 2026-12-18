@@ -1,10 +1,6 @@
 import type { Work } from "@/lib/content/types";
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-
-import ShootHeading from "./shoot-heading";
 
 import NjoyaCarousel from "@/components/njoya-carousel";
 import {
@@ -13,7 +9,6 @@ import {
   getWorks,
   toCarouselItem,
 } from "@/lib/content/repository";
-import { shootCategories } from "@/lib/content/shoot-settings.mjs";
 
 export async function renderCategoryListing(
   categoryId: string,
@@ -35,15 +30,6 @@ export async function renderCategoryListing(
 
   return (
     <>
-      {shootCategories.includes(category.id) ? (
-        <ShootHeading category={category} setting={setting} />
-      ) : (
-        <div className="listing-heading">
-          <Link className="text-button" href="/work">
-            <ArrowLeft size={15} /> All work
-          </Link>
-        </div>
-      )}
       {selected.length ? (
         <NjoyaCarousel
           key={setting ?? category.id}
@@ -56,11 +42,10 @@ export async function renderCategoryListing(
             ),
           )}
           label={category.title}
-          loop={category.id === "motion" ? true : undefined}
+          loop={category.id === "motion"}
         />
       ) : (
         <section className="empty-state">
-          {!shootCategories.includes(category.id) && <h1>{category.title}</h1>}
           <p>
             {setting
               ? "No projects in this setting yet."

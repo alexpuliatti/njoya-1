@@ -1,0 +1,46 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--studio-text);
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+  font-weight: 480;
+}
+.clip {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding-block: 4px;
+}
+.track {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  margin-right: -26px;
+  transition: transform 340ms var(--studio-ease);
+}
+.track svg {
+  flex: none;
+}
+.clip::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 1px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 320ms var(--studio-ease);
+}
+.back:is(:hover, :focus-visible, :active) .clip::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back:is(:hover, :focus-visible, :active) .track {
+    transform: translateX(-26px);
+  }
+}

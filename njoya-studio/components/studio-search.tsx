@@ -1,142 +1,196 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { useId, useMemo, useRef, useState } from "react";
 
 import Image from "./studio-image";
-import { StudioButton } from "./ui/studio-button";
 import { SearchField } from "./ui/search-field";
-import {
-  StudioDialog,
-  StudioDialogClose,
-  StudioDialogPanel,
-} from "./ui/studio-dialog";
+import { StudioDialog, StudioDialogPanel } from "./ui/studio-dialog";
 
 import { matchesSearch } from "@/lib/content/search.mjs";
 import { useSearchCatalog } from "@/lib/use-search-catalog";
 
 export default function StudioSearch({
   instant,
+  initialQuery,
   onClose,
   onSubmit,
+  onOpen,
 }: {
   instant: boolean;
+  initialQuery: string;
   onClose: () => void;
   onSubmit: (query: string) => void;
+  onOpen: (href: string, query: string) => void;
 }) {
-  const { catalog: items, loading, error, retry } = useSearchCatalog();
-  const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const matches = useMemo(
-    () => items.filter((item) => matchesSearch(item, query)),
-    [items, query],
-  );
+  const { catalog, loading, error, retry } = useSearchCatalog();
+  const [query, setQuery] = useState(initialQuery);
+  const [current, select] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const id = useId();
   const hasQuery = !!query.trim();
-  const visibleItems = (hasQuery ? matches : items).slice(0, hasQuery ? 6 : 4);
+  const items = useMemo(
+    () =>
+      query.trim()
+        ? catalog.filter((item) => matchesSearch(item, query))
+        : catalog.slice(0, 5),
+    [catalog, query],
+  );
+  const active = items[current];
+
+  function change(text: string) {
+    setQuery(text);
+    select(0);
+    if (results.current) results.current.scrollTop = 0;
+  }
+  function clear() {
+    change("");
+    input.current?.focus();
+  }
 
   return (
     <StudioDialog
       aria-label="Search"
       className="studio-search-dialog"
-      initialFocusRef={inputRef}
+      initialFocusRef={input}
       instant={instant}
       onClose={onClose}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && query) {
+          event.preventDefault();
+          event.stopPropagation();
+          clear();
+        }
+      }}
     >
       <StudioDialogPanel className="studio-search-panel">
-        <form
-          className="studio-search-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (hasQuery) onSubmit(query.trim());
-          }}
-        >
+        <div className="studio-find">
           <SearchField
-            ref={inputRef}
-            label="Search by project, brand, person or credit"
+            ref={input}
+            aria-activedescendant={active ? id + current : undefined}
+            aria-autocomplete="list"
+            aria-controls={id}
+            aria-expanded={!!items.length}
+            aria-label="Search by project, brand, person or credit"
+            autoComplete="off"
             placeholder="Project, brand, person or credit…"
+            role="combobox"
             value={query}
-            onChange={setQuery}
+            onChange={(event) => change(event.target.value)}
+            onClear={clear}
+            onKeyDown={(event) => {
+              if (!items.length || event.nativeEvent.isComposing) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const next =
+                  (current +
+                    (event.key === "ArrowDown" ? 1 : -1) +
+                    items.length) %
+                  items.length;
+
+                select(next);
+                results.current?.children[next]?.scrollIntoView({
+                  block: "nearest",
+                });
+              } else if (event.key === "Enter") {
+                event.preventDefault();
+                (
+                  results.current?.children[current] as HTMLElement | undefined
+                )?.click();
+              }
+            }}
           />
-          <StudioDialogClose label="Close search" />
-        </form>
-        {!hasQuery && (
-          <div className="studio-search-topics">
-            <span className="eyebrow">Try</span>
-            {["Hermès", "Lacoste", "Rihanna"].map((topic) => (
-              <StudioButton
-                key={topic}
-                variant="outline"
-                onClick={() => setQuery(topic)}
-              >
-                {topic}
-              </StudioButton>
-            ))}
+          <div className="studio-search-status">
+            <span aria-live="polite">
+              {loading
+                ? "Loading projects…"
+                : error
+                  ? "Search unavailable"
+                  : hasQuery
+                    ? `${items.length} ${items.length === 1 ? "project" : "projects"}`
+                    : "From the archive"}
+            </span>
+            {hasQuery && items.length > 0 && (
+              <button onClick={() => onSubmit(query.trim())}>
+                View all results <ArrowUpRight size={14} />
+              </button>
+            )}
           </div>
-        )}
-        <div aria-live="polite" className="studio-search-status">
-          <span>
-            {loading
-              ? "Loading projects…"
-              : error
-                ? "Search unavailable"
-                : hasQuery
-                  ? `${matches.length} ${matches.length === 1 ? "project" : "projects"} found`
-                  : "From the archive"}
-          </span>
-          <span>{hasQuery ? "Search results" : "Selected entries"}</span>
-        </div>
-        <div className="studio-search-results">
-          {error && (
-            <div className="studio-search-empty" role="alert">
-              <p>Search couldn’t load.</p>
-              <StudioButton variant="outline" onClick={retry}>
-                Try again
-              </StudioButton>
+          {error ? (
+            <div role="alert">
+              Search couldn’t load. <button onClick={retry}>Try again</button>
+            </div>
+          ) : !loading && !items.length ? (
+            <p>Try another name, brand or credit.</p>
+          ) : (
+            <div
+              ref={results}
+              aria-label="Projects"
+              className="studio-search-results"
+              id={id}
+              role="listbox"
+            >
+              {items.map((item, i) => (
+                <Link
+                  key={item.id}
+                  aria-selected={current === i}
+                  href={item.href}
+                  id={id + i}
+                  prefetch={false}
+                  role="option"
+                  tabIndex={-1}
+                  onClick={(event) => {
+                    if (
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey
+                    )
+                      onOpen(item.href, query);
+                  }}
+                  onPointerMove={(event) => {
+                    if (event.pointerType === "mouse" && current !== i)
+                      select(i);
+                  }}
+                >
+                  <Image alt="" height={55} src={item.imageUrl} width={45} />
+                  <span>
+                    {item.title}
+                    <small>
+                      {item.category}
+                      {item.year && " · " + item.year}
+                    </small>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" size={17} />
+                </Link>
+              ))}
             </div>
           )}
-          {visibleItems.map((item, index) => (
-            <Link key={item.id} href={item.href} onClick={onClose}>
-              <span className="studio-result-number">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <Image
-                alt=""
-                className="studio-result-image"
-                height={52}
-                sizes="44px"
-                src={item.imageUrl}
-                width={44}
-              />
-              <span className="studio-result-copy">
-                <strong>{item.title}</strong>
-                <small>
-                  {item.category}
-                  {item.subtitle && item.subtitle !== item.title
-                    ? ` · ${item.subtitle}`
-                    : ""}
-                </small>
-              </span>
-              <ArrowUpRight aria-hidden="true" size={17} strokeWidth={1.4} />
-            </Link>
-          ))}
-          {!loading && !error && hasQuery && !matches.length && (
-            <div className="studio-search-empty">
-              <p>No worlds found.</p>
-              <span>Try another name, collaborator or credit.</span>
-            </div>
+          <footer className="studio-search-footer">
+            <span>
+              <kbd>↑</kbd> <kbd>↓</kbd> Browse
+            </span>
+            <span>
+              <kbd>↵</kbd> Open
+            </span>
+            <button onClick={query ? clear : onClose}>
+              <kbd>esc</kbd> {query ? "Clear" : "Close"}
+            </button>
+          </footer>
+        </div>
+        <div className="search-preview">
+          {active && (
+            <Image
+              key={active.id}
+              alt=""
+              height={532}
+              src={active.previewUrl ?? active.imageUrl}
+              width={393}
+            />
           )}
         </div>
-        <footer className="studio-search-footer">
-          <span>
-            <kbd>esc</kbd> {hasQuery ? "Clear search" : "Close"}
-          </span>
-          {hasQuery && (
-            <StudioButton onClick={() => onSubmit(query.trim())}>
-              View all results <ArrowUpRight size={15} />
-            </StudioButton>
-          )}
-        </footer>
       </StudioDialogPanel>
     </StudioDialog>
   );

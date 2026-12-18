@@ -14,15 +14,6 @@
   color: var(--studio-muted);
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-size: 12px;
-  transition: color 160ms ease;
-}
-
 .study,
 .eyebrow,
 .stageTopline,
@@ -158,9 +149,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .back:hover {
-    color: var(--studio-text);
-  }
 
   .studyLink:hover {
     opacity: 0.65;

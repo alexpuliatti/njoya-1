@@ -80,7 +80,12 @@ export default function SearchResults({
           </StudioButton>
         </div>
       ) : results.length ? (
-        <NjoyaCarousel items={results} label={`Results for ${query}`} />
+        <NjoyaCarousel
+          key={query}
+          backLabel="Search results"
+          items={results}
+          label={`Results for ${query}`}
+        />
       ) : (
         <div className="empty-state">
           <p>

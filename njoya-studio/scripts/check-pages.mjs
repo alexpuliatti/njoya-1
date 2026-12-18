@@ -64,6 +64,7 @@ for (const work of works) {
   const item = searchIndex.find((item) => item.id === work.id);
   assert.equal(item.href, `/work/projects/${work.slug}`);
   assert.equal(item.imageUrl, work.cover.previewSrc);
+  assert.equal(item.year, work.date?.slice(0, 4));
   assert.ok(
     matchesSearch(item, work.title),
     `Unsearchable project: ${work.slug}`,
@@ -140,10 +141,24 @@ for (const work of works) {
   const localFilms = work.gallery.filter(
     (entry) => entry.type === "video" && entry.src,
   );
-  if (!localFilms.length) continue;
   const html = await fs.readFile(
     pagePath(`/work/projects/${work.slug}`),
     "utf8",
+  );
+  assert.ok(
+    html.includes(`href="${basePath}/work/${work.categories[0]}/"`),
+    `Project back link lost its primary category: ${work.slug}`,
+  );
+  const gallery = work.gallery.filter(
+    (entry) => entry.type !== "video" || entry.src,
+  );
+  const frames = gallery.length ? gallery : [work.cover];
+  const strip = html.match(/<div class="viewer-strip">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const previews = [...strip.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)];
+  assert.deepEqual(
+    previews.map((match) => match[1]),
+    frames.map((entry) => basePath + (entry.poster ?? entry).previewSrc),
+    `Gallery order or thumbnail mismatch: ${work.slug}`,
   );
   const players = [...html.matchAll(/<video\b[^>]*>/g)].map(
     (match) => match[0],
@@ -217,6 +232,7 @@ for (const route of [...routes, "/404.html"]) {
 for (const item of searchIndex) {
   assets.add(item.href);
   assets.add(item.imageUrl);
+  if (item.previewUrl) assets.add(item.previewUrl);
 }
 for (const url of assets) {
   const file = path.join(output, url);
