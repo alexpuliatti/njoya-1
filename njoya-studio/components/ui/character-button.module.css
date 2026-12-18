@@ -1,0 +1,70 @@
+.button {
+  --dot-size: 32px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72em;
+  min-height: 48px;
+  padding: 8px 17px 8px 10px;
+  border: 1px solid #fff4e411;
+  border-radius: 14px;
+  color: var(--studio-text);
+  background: #3a2d26;
+  box-shadow:
+    inset 0 1px 0 #ffffff08,
+    0 2px 6px #10090518;
+  font:
+    450 15px/1.2 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 150ms var(--studio-ease);
+}
+.display {
+  position: relative;
+  display: block;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.fallback {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.display:has([data-ready]) .fallback {
+  display: none;
+}
+.strip {
+  display: block;
+  max-width: none;
+  height: 100%;
+  animation: poses linear infinite both paused;
+}
+@keyframes poses {
+  to {
+    transform: translateX(calc(var(--dot-size) - 100%));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button[data-playing="true"] .strip[data-ready] {
+    animation-play-state: running;
+  }
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background-color: #45362d;
+    border-color: #fff4e42b;
+  }
+}

@@ -1,0 +1,112 @@
+.page {
+  width: min(91.2vw, 1550px);
+  margin: 0 auto;
+}
+.toolbar,
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  margin: 18px 0 28px;
+}
+.title h1 {
+  font-size: clamp(32px, 4vw, 68px);
+  font-weight: 475;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+.stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--studio-line);
+  border-radius: 22px;
+  background: #201610;
+  overflow: hidden;
+}
+.sample {
+  padding: clamp(20px, 2vw, 38px);
+  display: grid;
+  position: relative;
+  min-height: clamp(240px, 45svh, 510px);
+  place-items: center;
+}
+.sample > span {
+  position: absolute;
+  top: clamp(20px, 2vw, 38px);
+  left: clamp(20px, 2vw, 38px);
+}
+.sample + .sample {
+  border-left: 1px solid var(--studio-line);
+}
+.sample .large {
+  --dot-size: clamp(40px, 4.65vw, 76px);
+  font-size: clamp(20px, 2.05vw, 33px);
+  padding: 0.4em 0.88em 0.4em 0.5em;
+  border-radius: 0.86em;
+  gap: 0.58em;
+}
+.cast {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+.cast button[aria-pressed="false"] {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  color: var(--studio-muted);
+}
+.cast button[aria-pressed="false"]:hover {
+  color: var(--studio-text);
+  border-color: var(--studio-line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .title button {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .title {
+    margin: 14px 0 22px;
+  }
+  .stage {
+    grid-template-columns: auto;
+  }
+  .sample {
+    min-height: clamp(100px, 16svh, 180px);
+    display: flex;
+    justify-content: space-between;
+    padding: clamp(12px, 4vw, 24px);
+    gap: 8px;
+  }
+  .sample > span {
+    position: static;
+    max-width: 90px;
+    font-size: 9px;
+  }
+  .sample + .sample {
+    border-left: 0;
+    border-top: 1px solid var(--studio-line);
+  }
+  .sample .large {
+    --dot-size: clamp(32px, 10.5vw, 48px);
+    font-size: clamp(15px, 4.6vw, 20px);
+  }
+  .cast {
+    gap: 2px;
+    margin-top: 19px;
+  }
+  .cast button {
+    flex-direction: column;
+    padding: 9px 0;
+    width: 32%;
+    max-width: 136px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}

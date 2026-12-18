@@ -1,20 +1,6 @@
-.header-search.studio-button {
-  padding: 0 8px;
+.studio-header .header-search {
   gap: 9px;
-}
-.header-search kbd {
-  font: inherit;
-  border: 1px solid var(--studio-line);
-  padding: 5px 6px;
-  border-radius: 5px;
-  color: var(--studio-muted);
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.header-search:hover kbd {
-  color: var(--studio-bg);
-  background: var(--studio-text);
+  padding: 6px 15px 6px 8px;
 }
 .studio-body:has(.work-archive, .category-stage) .studio-header {
   height: clamp(88px, 11.3svh, 118px);
@@ -329,6 +315,25 @@
 .work-round:active {
   scale: 0.95;
 }
+@media (max-width: 820px) {
+  .header-navigation {
+    gap: 22px;
+  }
+  .studio-header {
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .studio-header:has(.section-menu) {
+    gap: 5px;
+  }
+  .studio-header:has(.section-menu) .wordmark-logo {
+    width: clamp(80px, 100vw - 240px, 104px);
+  }
+  .studio-header .header-actions {
+    gap: 2px;
+  }
+}
 @media (max-width: 1023px) {
   .work-archive .project-card-media {
     height: clamp(365px, min(53vw, 100svh - 350px), 600px);
@@ -344,11 +349,13 @@
   .studio-body:has(.work-archive, .category-stage) .studio-header {
     height: var(--studio-header-height);
   }
-  .header-search.studio-button {
-    width: 44px;
-    padding: 0;
+  .studio-header .header-search {
+    --dot-size: 30px;
+    min-height: 44px;
+    padding: 6px 11px 6px 7px;
+    font-size: 14px;
+    gap: 7px;
   }
-  .header-search kbd,
   .studio-body:has(.work-archive, .category-stage) .header-actions > a {
     display: none;
   }
