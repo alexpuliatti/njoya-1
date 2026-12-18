@@ -108,6 +108,7 @@ export function Navbar({ instagram }: { instagram: string }) {
           aria-label="Search work, people and credits"
           character={character}
           className="header-search"
+          mode="original"
           onClick={(event) => search?.openSearch(event.detail === 0)}
         >
           Search
