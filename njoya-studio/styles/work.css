@@ -204,14 +204,12 @@
   gap: clamp(22px, 4vw, 72px);
   margin: clamp(14px, 2.3svh, 38px) 0 16px;
 }
-.archive-scrub p,
 .viewer-frame p {
   font-size: 14px;
   font-weight: 490;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.archive-scrub p span,
 .viewer-frame span {
   color: var(--studio-muted);
   font-weight: 400;
@@ -220,8 +218,6 @@
   flex: 1;
   height: 44px;
   display: flex;
-  max-width: 680px;
-  margin: auto;
 }
 .archive-ticks button {
   position: relative;
@@ -301,6 +297,19 @@
   display: flex;
   gap: 7px;
 }
+@media (min-width: 768px) {
+  .archive-scrub {
+    display: grid;
+    /* Reserve the same space on both sides as the pair of arrow buttons. */
+    grid-template-columns: minmax(95px, 1fr) minmax(0, 680px) minmax(95px, 1fr);
+  }
+  .archive-ticks {
+    grid-column: 2;
+  }
+  .archive-arrows {
+    justify-self: end;
+  }
+}
 .work-round {
   display: inline-grid;
   place-items: center;
@@ -365,9 +374,6 @@
   .archive-scrub {
     gap: 16px;
     margin-top: 15px;
-  }
-  .archive-scrub p {
-    font-size: 12px;
   }
   .archive-peek {
     display: none;

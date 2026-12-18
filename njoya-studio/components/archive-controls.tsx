@@ -11,7 +11,6 @@ import Image from "./studio-image";
 import { archivePosition } from "@/lib/archive-position.mjs";
 
 export const ArchiveListContext = createContext(false);
-const pad = (n: number) => String(n).padStart(2, "0");
 const instant = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -120,17 +119,18 @@ export default function ArchiveControls({
     };
   }, [api, items.length]);
 
-  const last = (start + range.length - 1) % items.length;
-
   if (!range.prev && !range.next) return null;
 
   return (
     <div className="archive-scrub">
-      <p aria-live="polite">
-        {pad(start + 1)}
-        {range.length > 1 && "–" + pad(last + 1)}{" "}
-        <span>/ {pad(items.length)}</span>
-      </p>
+      <span aria-live="polite" className="sr-only">
+        {range.length === 1 ? "Project " : "Projects "}
+        {Array.from(
+          { length: range.length },
+          (_, i) => ((start + i) % items.length) + 1,
+        ).join(", ")}{" "}
+        of {items.length}
+      </span>
       <div
         ref={ticks}
         aria-label="Jump to a project"
