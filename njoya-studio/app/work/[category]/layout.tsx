@@ -30,12 +30,13 @@ export default async function CategoryLayout({
     : [];
 
   return (
-    <ArchiveHeading
-      category={category.id}
-      filters={filters}
-      title={category.title}
-    >
+    <>
+      <ArchiveHeading
+        category={category.id}
+        filters={filters}
+        title={category.title}
+      />
       {children}
-    </ArchiveHeading>
+    </>
   );
 }

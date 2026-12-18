@@ -4,13 +4,12 @@ import type { UseEmblaCarouselType } from "embla-carousel-react";
 import type { NjoyaCarouselItem } from "@/lib/njoya-carousel-types";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { createContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Image from "./studio-image";
 
 import { archivePosition } from "@/lib/archive-position.mjs";
 
-export const ArchiveListContext = createContext(false);
 const instant = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

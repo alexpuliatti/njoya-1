@@ -3,13 +3,9 @@
   margin: clamp(9px, 1.65svh, 25px) auto 0;
   padding-inline: 4.4vw;
 }
-.heading,
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 .heading {
+  display: flex;
+  justify-content: space-between;
   margin: clamp(15px, 2svh, 24px) 0 clamp(20px, 2.75svh, 34px);
   gap: 22px;
   align-items: end;
@@ -20,8 +16,7 @@
   line-height: 1;
   letter-spacing: -0.055em;
 }
-.filters,
-.views {
+.filters {
   position: relative;
   display: flex;
   isolation: isolate;
@@ -32,8 +27,7 @@
   align-items: center;
   width: fit-content;
 }
-.filters a,
-.views button {
+.filters a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -46,12 +40,10 @@
   min-height: 36px;
   transition: color 0.22s;
 }
-.filters a:hover,
-.views button:hover {
+.filters a:hover {
   color: var(--studio-text);
 }
-.filters::before,
-.views::before {
+.filters::before {
   content: "";
   position: absolute;
   background: var(--studio-text);
@@ -71,22 +63,6 @@
 }
 .filters[style] a[aria-current] {
   color: var(--studio-bg);
-}
-.views button {
-  padding: 0;
-  width: 38px;
-  min-height: 34px;
-}
-.views::before {
-  background: var(--studio-line);
-  width: 38px;
-  left: 4px;
-}
-.views:has(button:last-child[aria-pressed="true"])::before {
-  transform: translateX(38px);
-}
-.views button[aria-pressed="true"] {
-  color: var(--studio-text);
 }
 @media (max-width: 1023px) {
   .filters a {

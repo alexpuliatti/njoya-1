@@ -7,7 +7,6 @@ import type {
 
 import {
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -15,7 +14,7 @@ import {
 } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 
-import ArchiveControls, { ArchiveListContext } from "./archive-controls";
+import ArchiveControls from "./archive-controls";
 import NjoyaCarouselCard from "./njoya-carousel-card";
 import ProjectDialog from "./project-dialog";
 import StudioIntro from "./studio-intro";
@@ -47,7 +46,6 @@ export default function NjoyaCarousel({
   showLoader?: boolean;
   loop?: boolean;
 }) {
-  const list = useContext(ArchiveListContext);
   const desktop = useSyncExternalStore(
     subscribeDesktop,
     desktopSnapshot,
@@ -56,14 +54,13 @@ export default function NjoyaCarousel({
   // Desktop needs extra slides outside its three-card viewport. On phones,
   // reuse the original players so Safari retains their gesture permission.
   const slides =
-    !list && desktop && loop && items.length > 0 && items.length < 6
+    desktop && loop && items.length > 0 && items.length < 6
       ? Array.from(
           { length: items.length * Math.ceil(6 / items.length) },
           (_, index) => items[index % items.length],
         )
       : items;
   const [viewportRef, api] = useEmblaCarousel({
-    active: !list,
     align: "start",
     loop: loop ?? (!!pinned && items.length > 3),
     containScroll: "trimSnaps",
@@ -109,7 +106,7 @@ export default function NjoyaCarousel({
   }, [api, pinned]);
 
   useEffect(() => {
-    if (!api || list) return;
+    if (!api) return;
     dragging.current = false;
     pointerDown.current = false;
     const down = () => {
@@ -163,7 +160,7 @@ export default function NjoyaCarousel({
       api.off("pointerDown", down).off("scroll", scroll).off("pointerUp", up);
       viewport.removeEventListener("wheel", wheel);
     };
-  }, [api, payload, list]);
+  }, [api, payload]);
   const close = useCallback(() => {
     payload?.imgEl
       .closest<HTMLElement>('[role="button"]')
@@ -175,14 +172,14 @@ export default function NjoyaCarousel({
   return (
     <section
       aria-label={label}
-      className={`portfolio-stage ${pinned ? "has-statement" : list ? "work-archive archive-list" : "work-archive"} ${reveal ? "intro-reveal" : ""}`}
+      className={`portfolio-stage ${pinned ? "has-statement" : "work-archive"} ${reveal ? "intro-reveal" : ""}`}
     >
       {pinned}
       <div className="project-carousel">
         <div
           ref={viewportRef}
           aria-label={label}
-          aria-roledescription={list ? undefined : "carousel"}
+          aria-roledescription="carousel"
           className="project-viewport"
           role="region"
         >
@@ -191,7 +188,7 @@ export default function NjoyaCarousel({
               <div
                 key={`${item.id}-${index}`}
                 aria-label={`${(index % items.length) + 1} of ${items.length}`}
-                aria-roledescription={list ? undefined : "slide"}
+                aria-roledescription="slide"
                 className="project-slide"
                 role="group"
               >
@@ -202,7 +199,6 @@ export default function NjoyaCarousel({
                     homeReady ? (reveal ? "animate" : "instant") : "pending"
                   }
                   item={item}
-                  listIndex={list ? index : undefined}
                   previewPaused={!!payload}
                   priority={index < 2}
                   resetSignal={reset}
@@ -215,7 +211,7 @@ export default function NjoyaCarousel({
             ))}
           </div>
         </div>
-        {!pinned && !list && <ArchiveControls api={api} items={items} />}
+        {!pinned && <ArchiveControls api={api} items={items} />}
       </div>
       {showLoader && <StudioIntro onReveal={revealHome} />}
       <ProjectDialog

@@ -93,81 +93,11 @@
     color 0.25s;
   color: var(--studio-muted);
 }
-.archive-quantity {
-  position: absolute;
-  bottom: 15px;
-  right: 15px;
-  height: 31px;
-  padding: 0 11px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #fff;
-  background: #1a120c9c;
-  backdrop-filter: blur(16px);
-  border: 1px solid #fff3;
-  border-radius: 18px;
-  font-size: 12px;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 0.26s,
-    transform 0.28s var(--studio-ease);
-}
 :is(.project-card, .category-card):is(:hover, :focus-visible)
   .archive-caption
   svg {
   transform: translate(1px, -1px) rotate(45deg);
   color: var(--studio-text);
-}
-.project-card:is(:hover, :focus-visible) .archive-quantity {
-  opacity: 1;
-  transform: none;
-}
-.archive-list .project-track {
-  display: block;
-  touch-action: auto;
-  margin: 0;
-  border-top: 1px solid var(--studio-line);
-}
-.archive-list .project-slide {
-  padding: 0;
-}
-.archive-list .project-viewport {
-  cursor: auto;
-}
-.archive-list .project-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 11px 8px;
-  gap: 24px;
-  text-align: left;
-  border-bottom: 1px solid var(--studio-line);
-  transition: background 0.22s;
-  border-radius: 0;
-}
-.archive-list .project-card:hover {
-  background: #ffffff08;
-}
-.archive-list .project-card-media {
-  width: 58px;
-  height: 66px;
-  flex-shrink: 0;
-  --studio-radius: 6px;
-}
-.archive-list :is(small, .row-number) {
-  font-size: 13px;
-  color: var(--studio-muted);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.archive-list .archive-caption {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 22% 10% auto;
-  align-items: center;
-  margin: 0;
 }
 .archive-scrub {
   display: flex;
@@ -304,12 +234,6 @@
   .work-archive .project-card-media {
     height: clamp(365px, min(53vw, 100svh - 350px), 600px);
   }
-  .archive-list .project-card-media {
-    height: 66px;
-  }
-  .archive-list .archive-caption {
-    grid-template-columns: 1fr 30% 10% auto;
-  }
 }
 @media (max-width: 767px) {
   .studio-body:has(.work-archive, .category-stage) .studio-header {
@@ -342,21 +266,6 @@
     margin-top: 15px;
   }
   .archive-peek {
-    display: none;
-  }
-  .archive-list .project-card {
-    gap: 12px;
-    padding: 10px 2px;
-  }
-  .archive-list .project-card-media {
-    width: 42px;
-    height: 52px;
-  }
-  .archive-list .archive-caption {
-    grid-template-columns: 1fr auto;
-    font-size: 15px;
-  }
-  .archive-list :is(small, .row-number) {
     display: none;
   }
   .category-stage h1 {
