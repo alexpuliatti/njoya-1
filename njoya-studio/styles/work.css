@@ -25,17 +25,6 @@
   line-height: 1;
   letter-spacing: -0.055em;
 }
-.category-stage sup {
-  vertical-align: top;
-  top: auto;
-  display: inline-block;
-  margin: 0.35em 0 0 0.58em;
-  color: var(--studio-muted);
-  font-size: 0.29em;
-  font-weight: 440;
-  letter-spacing: -0.025em;
-  line-height: 1;
-}
 .category-track .category-card {
   overflow: visible;
   border-radius: 15px;
