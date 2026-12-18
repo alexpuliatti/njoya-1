@@ -248,23 +248,31 @@
 .archive-ticks button:last-child::after {
   display: none;
 }
+.archive-ticks [data-seen="true"] {
+  --coverage: 1;
+}
 .archive-ticks button > span:first-child {
+  display: grid;
+  place-content: center;
   width: 1px;
   height: 9px;
   background: #bbae9f88;
-  transition:
-    height 0.25s var(--studio-ease),
-    background 0.25s;
 }
-.archive-ticks [data-seen="true"] > span:first-child {
+.archive-ticks button > span:first-child::after {
+  content: "";
   height: 21px;
   background: var(--studio-text);
   width: 2px;
   border-radius: 2px;
+  opacity: var(--coverage, 0);
+  transform: scaleY(calc((9 + 12 * var(--coverage, 0)) / 21));
+  transition: height 0.25s var(--studio-ease);
 }
-.archive-ticks button:hover > span:first-child {
-  height: 27px;
-  background: var(--studio-text);
+@media (hover: hover) {
+  .archive-ticks button:hover > span:first-child::after {
+    --coverage: 1;
+    height: 27px;
+  }
 }
 .archive-peek {
   position: absolute;

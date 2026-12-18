@@ -116,13 +116,14 @@ export default function NjoyaCarousel({
         Math.abs(event.deltaX) > Math.abs(event.deltaY)
           ? event.deltaX
           : event.deltaY;
-      const target = engine.target.get() - delta;
+      const current = engine.target.get();
+      const distance = engine.options.loop
+        ? -delta
+        : engine.limit.constrain(current - delta) - current;
 
-      engine.target.set(
-        engine.options.loop ? target : engine.limit.constrain(target),
-      );
-      engine.scrollBody.useBaseFriction();
-      engine.animation.start();
+      // Keep free scrolling, but let Embla update the snap used by Next/Previous.
+      engine.scrollBody.useBaseFriction().useBaseDuration();
+      engine.scrollTo.distance(distance, false);
     };
 
     viewport.addEventListener("wheel", wheel, { passive: false });
