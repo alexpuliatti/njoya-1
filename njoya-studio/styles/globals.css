@@ -252,6 +252,7 @@ button:disabled {
   top: 16px;
 }
 .portfolio-stage {
+  --rail-gap: 30px;
   position: relative;
   min-height: calc(100svh - 212px);
   width: 100%;
@@ -260,7 +261,7 @@ button:disabled {
   padding: 24px 4.4vw 30px;
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: var(--rail-gap);
 }
 .portfolio-stage.has-statement {
   display: grid;
@@ -305,18 +306,35 @@ button:disabled {
   padding: 14px 1px 4px;
   margin: -14px -1px -4px;
 }
+/* Fade in the gutters so cards stay fully visible at each snap point. */
+.has-statement .project-viewport {
+  --fade-width: calc(var(--rail-gap) + min(4vw, var(--edge-travel, 0px)));
+  padding-inline: var(--rail-gap);
+  margin-inline: calc(-1 * var(--rail-gap));
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #0002 calc(var(--fade-width) * 0.25),
+    #000d calc(var(--fade-width) * 0.75),
+    black var(--fade-width),
+    black calc(100% - var(--fade-width)),
+    #000d calc(100% - var(--fade-width) * 0.75),
+    #0002 calc(100% - var(--fade-width) * 0.25),
+    transparent
+  );
+}
 .project-viewport:active {
   cursor: grabbing;
 }
 .project-track {
   display: flex;
   touch-action: pan-y pinch-zoom;
-  margin-left: -30px;
+  margin-left: calc(-1 * var(--rail-gap));
 }
 .project-slide {
   flex: 0 0 33.333333%;
   min-width: 0;
-  padding-left: 30px;
+  padding-left: var(--rail-gap);
 }
 .has-statement .project-slide {
   flex-basis: 50%;
@@ -1040,7 +1058,7 @@ html[data-njoya-intro="skip"] .intro-overlay {
     flex-basis: 50%;
   }
   .has-statement {
-    gap: 20px;
+    --rail-gap: 20px;
   }
   .statement-card h1 {
     font-size: 37px;
@@ -1062,12 +1080,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   }
   .about-page .newsletter-signup {
     justify-self: center;
-  }
-  .project-track {
-    margin-left: -20px;
-  }
-  .project-slide {
-    padding-left: 20px;
   }
 }
 @media (max-width: 767px) {
@@ -1178,6 +1190,7 @@ html[data-njoya-intro="skip"] .intro-overlay {
     min-height: 0;
   }
   .portfolio-stage.has-statement {
+    --rail-gap: 14px;
     --home-viewport-unit: 1svh;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1241,6 +1254,8 @@ html[data-njoya-intro="skip"] .intro-overlay {
   .has-statement .project-viewport {
     flex: 1;
     min-height: 0;
+    margin-right: 0;
+    padding-right: 0;
   }
   .has-statement .project-track,
   .has-statement .project-slide,
@@ -1250,10 +1265,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   .project-slide,
   .has-statement .project-slide {
     flex-basis: 92%;
-    padding-left: 14px;
-  }
-  .project-track {
-    margin-left: -14px;
   }
   .project-card-info {
     padding: 20px;

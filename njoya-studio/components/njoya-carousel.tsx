@@ -20,6 +20,8 @@ import NjoyaCarouselCard from "./njoya-carousel-card";
 import ProjectDialog from "./project-dialog";
 import StudioIntro from "./studio-intro";
 
+import { archivePosition } from "@/lib/archive-position.mjs";
+
 function subscribeDesktop(callback: () => void) {
   const query = window.matchMedia("(min-width: 768px)");
 
@@ -76,6 +78,35 @@ export default function NjoyaCarousel({
     setReveal(animated);
     setHomeReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!api || !pinned) return;
+    const viewport = api.rootNode();
+    const updateEdges = () => {
+      const { options, slideRects } = api.internalEngine();
+      const position = archivePosition(
+        api.scrollSnapList(),
+        api.scrollProgress(),
+        options.loop,
+      );
+      // Widen the fade only as far as the card has moved past a snap.
+      const distance = Math.abs(position - Math.round(position));
+      const pixels = distance * (slideRects[0]?.width ?? 0);
+
+      viewport.style.setProperty(
+        "--edge-travel",
+        `${Math.min(56, Math.round(pixels))}px`,
+      );
+    };
+
+    updateEdges();
+    api.on("scroll", updateEdges).on("reInit", updateEdges);
+
+    return () => {
+      api.off("scroll", updateEdges).off("reInit", updateEdges);
+      viewport.style.removeProperty("--edge-travel");
+    };
+  }, [api, pinned]);
 
   useEffect(() => {
     if (!api || list) return;
