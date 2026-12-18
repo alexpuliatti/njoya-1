@@ -1,3 +1,6 @@
+import type { LucideIcon } from "lucide-react";
+import type { MouseEventHandler } from "react";
+
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
@@ -6,37 +9,60 @@ import styles from "./back-link.module.css";
 type Props = {
   label: string;
   className?: string;
-} & ({ href: string; onClick?: never } | { href?: never; onClick: () => void });
+} & (
+  | { href: string; onClick?: never }
+  | { href?: never; onClick: MouseEventHandler<HTMLButtonElement> }
+);
 
-export default function BackLink({
+export function SlidingAction({
   label,
   className = "",
   href,
   onClick,
-}: Props) {
+  icon: Icon,
+  ariaLabel,
+  leading = false,
+}: Props & {
+  icon: LucideIcon;
+  ariaLabel?: string;
+  leading?: boolean;
+}) {
   const body = (
     <span className={styles.clip}>
       <span className={styles.track}>
-        <ArrowLeft aria-hidden="true" size={19} strokeWidth={1.65} />
+        <Icon aria-hidden="true" size={19} strokeWidth={1.65} />
         {label}
-        <ArrowLeft aria-hidden="true" size={19} strokeWidth={1.65} />
+        <Icon aria-hidden="true" size={19} strokeWidth={1.65} />
       </span>
     </span>
   );
-  const classes = styles.back + " " + className;
+  const classes = [styles.action, !leading && styles.trailing, className]
+    .filter(Boolean)
+    .join(" ");
 
   return href !== undefined ? (
-    <Link aria-label={`Back to ${label}`} className={classes} href={href}>
+    <Link aria-label={ariaLabel} className={classes} href={href}>
       {body}
     </Link>
   ) : (
     <button
-      aria-label={`Back to ${label}`}
+      aria-label={ariaLabel}
       className={classes}
       type="button"
       onClick={onClick}
     >
       {body}
     </button>
+  );
+}
+
+export default function BackLink(props: Props) {
+  return (
+    <SlidingAction
+      {...props}
+      leading
+      ariaLabel={`Back to ${props.label}`}
+      icon={ArrowLeft}
+    />
   );
 }

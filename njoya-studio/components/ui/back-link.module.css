@@ -1,4 +1,4 @@
-.back {
+.action {
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -23,6 +23,10 @@
   margin-right: -26px;
   transition: transform 340ms var(--studio-ease);
 }
+.trailing .track {
+  margin-right: 0;
+  margin-left: -26px;
+}
 .track svg {
   flex: none;
 }
@@ -36,11 +40,17 @@
   transform-origin: right;
   transition: transform 320ms var(--studio-ease);
 }
-.back:is(:hover, :focus-visible, :active) .clip::after {
+.trailing .clip::after {
+  transform-origin: left;
+}
+.action:is(:hover, :focus-visible, :active) .clip::after {
   transform: scaleX(1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .back:is(:hover, :focus-visible, :active) .track {
+  .action:is(:hover, :focus-visible, :active) .track {
     transform: translateX(-26px);
+  }
+  .trailing:is(:hover, :focus-visible, :active) .track {
+    transform: translateX(26px);
   }
 }

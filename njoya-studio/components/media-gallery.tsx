@@ -1,5 +1,7 @@
-import type { GalleryEntry } from "@/lib/content/types";
+import type { ContentImage, GalleryEntry } from "@/lib/content/types";
 import type { CSSProperties } from "react";
+
+import { Maximize } from "lucide-react";
 
 import Image from "./studio-image";
 import GalleryFilm from "./gallery-film";
@@ -12,11 +14,13 @@ export default function MediaGallery({
   maxWidth = 780,
   sizes = `(max-width: 767px) calc(100vw - 48px), ${maxWidth}px`,
   autoplayPreviews = false,
+  onEnlarge,
 }: {
   entries: GalleryEntry[];
   maxWidth?: number;
   sizes?: string;
   autoplayPreviews?: boolean;
+  onEnlarge?: (index: number) => void;
 }) {
   if (!entries.length) return null;
   const filmsOnly = entries.every((entry) => entry.type === "video");
@@ -81,13 +85,10 @@ export default function MediaGallery({
             />
           ) : (
             <>
-              <Image
-                alt={entry.alt}
-                height={entry.height}
-                image={entry}
+              <GalleryImage
+                entry={entry}
                 sizes={sizes}
-                src={assetPath(entry.src)}
-                width={entry.width}
+                onEnlarge={onEnlarge ? () => onEnlarge(index) : undefined}
               />
               {entry.type === "synopsis" && entry.text && (
                 <figcaption className="synopsis-text">{entry.text}</figcaption>
@@ -98,5 +99,41 @@ export default function MediaGallery({
         </figure>
       ))}
     </div>
+  );
+}
+
+function GalleryImage({
+  entry,
+  sizes,
+  onEnlarge,
+}: {
+  entry: ContentImage;
+  sizes: string;
+  onEnlarge?: () => void;
+}) {
+  const image = (
+    <Image
+      alt={entry.alt}
+      height={entry.height}
+      image={entry}
+      sizes={sizes}
+      src={assetPath(entry.src)}
+      width={entry.width}
+    />
+  );
+
+  if (!onEnlarge) return image;
+
+  return (
+    <button
+      aria-label={`Enlarge ${entry.alt}`}
+      className="viewer-enlarge"
+      onClick={onEnlarge}
+    >
+      {image}
+      <span>
+        <Maximize size={18} />
+      </span>
+    </button>
   );
 }

@@ -29,7 +29,7 @@
 .viewer-media .viewer-enlarge:active {
   scale: 1;
 }
-.viewer-enlarge img {
+.viewer-media .viewer-enlarge img {
   height: 100%;
   width: 100%;
   border-radius: 14px;
@@ -175,18 +175,6 @@
   opacity: 1;
   transform: translateY(-5px);
 }
-.studio-dialog.project-dialog {
-  padding: 0;
-}
-.studio-dialog-panel.viewer-panel {
-  width: 100%;
-  height: 100%;
-  max-height: 100dvh;
-  border: 0;
-  border-radius: 0;
-  background: var(--studio-bg);
-  box-shadow: none;
-}
 .viewer {
   margin: auto;
   max-width: 1980px;
@@ -206,18 +194,6 @@
   justify-self: end;
   display: flex;
   gap: 8px;
-}
-.viewer-media .studio-dialog-hero {
-  max-width: 100%;
-  max-height: 100%;
-  width: 100%;
-  border-radius: 14px;
-  display: grid;
-  grid-area: 1/1;
-  place-items: center;
-}
-.viewer-media .studio-dialog-hero:empty {
-  display: none;
 }
 .viewer-film {
   width: 100%;
@@ -344,7 +320,7 @@ body:has(.viewer-zoom[open]) {
       calc(var(--frame-height, 75svh) * var(--film-aspect-ratio))
     );
   }
-  .viewer-enlarge img {
+  .viewer-media .viewer-enlarge img {
     max-height: var(--frame-height);
     border-radius: 12px;
   }
@@ -388,5 +364,207 @@ body:has(.viewer-zoom[open]) {
   }
   .viewer-description dl {
     max-height: none;
+  }
+}
+
+/* Project cards open a scrollable panel above the current archive. */
+.project-dialog {
+  --panel-gutter: clamp(20px, 2vw, 30px);
+  --toolbar-height: 74px;
+}
+.project-dialog .project-dialog-panel {
+  background: #2a1f19;
+  scroll-padding-top: var(--toolbar-height);
+}
+.project-dialog .project-dialog-toolbar {
+  min-height: var(--toolbar-height);
+  padding: 12px var(--panel-gutter);
+  justify-content: space-between;
+  background: #2a1f19ed;
+  backdrop-filter: blur(18px);
+}
+.project-dialog-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 60px);
+  padding: var(--panel-gutter);
+}
+.project-dialog .studio-dialog-hero {
+  position: sticky;
+  top: calc(var(--toolbar-height) + var(--panel-gutter));
+  align-self: start;
+  height: clamp(300px, min(70svh, 100svh - 190px), 760px);
+  background: var(--studio-bg);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.project-dialog .studio-dialog-hero :is(img, button) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: inherit;
+}
+.project-dialog-information {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: clamp(10px, 2svh, 28px) min(1.7vw, 26px) 5px 0;
+}
+.project-dialog-information h2 {
+  font-size: clamp(32px, 3.65vw, 54px);
+  margin: 15px 0 12px;
+}
+.project-dialog-information details {
+  margin: clamp(22px, 3.6svh, 39px) 0 0;
+  border-bottom: 0;
+}
+.project-dialog-information summary {
+  min-height: 52px;
+  border-bottom: 1px solid var(--studio-line);
+}
+.project-dialog-information summary:hover svg {
+  transform: translateY(2px);
+}
+.project-dialog-information details[open] svg {
+  transform: rotate(180deg);
+}
+.project-dialog-information dl {
+  max-height: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 22px 0 0;
+  gap: 20px 24px;
+}
+.project-dialog-information dl div {
+  padding: 0;
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.project-dialog-information dt {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.project-dialog-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--studio-line);
+}
+.project-dialog-information:has(details:not([open])) .project-dialog-links {
+  border-color: transparent;
+}
+.project-dialog-gallery {
+  padding: calc(var(--panel-gutter) * 1.3) var(--panel-gutter) 40px;
+  border-top: 1px solid var(--studio-line);
+}
+.project-dialog-gallery:focus {
+  outline: none;
+}
+.project-dialog-gallery .media-gallery {
+  margin: 0;
+  gap: var(--panel-gutter);
+}
+.project-dialog-gallery .media-gallery-single figure.film-media {
+  width: min(
+    100%,
+    1128px,
+    calc((100svh - var(--toolbar-height) - 112px) * var(--film-aspect-ratio))
+  );
+}
+.project-dialog-gallery .viewer-enlarge {
+  display: block;
+  width: 100%;
+}
+.project-dialog-gallery .media-gallery :is(img, video) {
+  border-radius: 14px;
+}
+.project-dialog-gallery > button {
+  width: fit-content;
+  display: flex;
+  margin: 32px auto 0;
+}
+.project-dialog .viewer-enlarge span {
+  width: 44px;
+  height: 44px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    scale 200ms var(--studio-ease);
+}
+.project-dialog .viewer-enlarge:is(:hover, :focus-visible) span {
+  background: var(--studio-text);
+  color: var(--studio-bg);
+  scale: 1;
+}
+.project-dialog .viewer-enlarge:active span {
+  scale: 0.95;
+}
+.project-dialog .viewer-enlarge:focus-visible {
+  outline-offset: -4px;
+}
+.viewer-zoom .media-gallery {
+  margin: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-dialog-gallery .viewer-enlarge span {
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 180ms ease,
+      transform 220ms var(--studio-ease);
+  }
+  .project-dialog-gallery .viewer-enlarge:is(:hover, :focus-visible) span {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 767px) {
+  .project-dialog {
+    --panel-gutter: 15px;
+    --toolbar-height: 66px;
+  }
+  .project-dialog .project-dialog-toolbar {
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .project-dialog-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .project-dialog .studio-dialog-hero {
+    position: relative;
+    top: auto;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-height: 60svh;
+    border-radius: 12px;
+  }
+  .project-dialog .studio-dialog-hero.landscape-cover {
+    aspect-ratio: 5 / 4;
+  }
+  .project-dialog-information {
+    padding: 0 2px 10px;
+  }
+  .project-dialog-information h2 {
+    font-size: clamp(32px, 8.6vw, 42px);
+    margin: 10px 0;
+  }
+  .project-dialog-information dl {
+    gap: 18px 15px;
+  }
+  .project-dialog-information dl div {
+    font-size: 13px;
+  }
+  .project-dialog-links :is(button, a) {
+    font-size: 15px;
   }
 }

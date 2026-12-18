@@ -34,7 +34,9 @@ export default function SearchProvider({
     // A return to search consumes the shortcut so closing it restores the category link.
     setResult(null);
     document
-      .querySelectorAll<HTMLVideoElement>(".viewer video[controls]")
+      .querySelectorAll<HTMLVideoElement>(
+        ":is(.viewer, .project-dialog) video[controls]",
+      )
       .forEach((film) => film.pause());
     setInitialQuery(query);
     instantRef.current = instant;
