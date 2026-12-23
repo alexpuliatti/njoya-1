@@ -3,15 +3,16 @@
 import type { getDeck } from "@/lib/content/repository";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Play } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import BuyNow from "./buy-now";
 import { createCardWheel } from "./card-wheel.mjs";
 import styles from "./deck.module.css";
 
 import TiltedCard from "@/components/react-bits/tilted-card";
 import StudioImage from "@/components/studio-image";
-import { StudioButton, StudioIconButton } from "@/components/ui/studio-button";
+import { StudioIconButton } from "@/components/ui/studio-button";
 import {
   StudioDialog,
   StudioDialogClose,
@@ -169,13 +170,20 @@ function CardViewer({
   );
 }
 
+// The opening owns the page's full scroll range, including when a phone's
+// browser controls collapse and the available viewport height changes.
+function scrollDistance() {
+  const root = document.documentElement;
+
+  return root.scrollHeight - root.clientHeight;
+}
+
 export default function Deck({ deck }: { deck: DeckContent }) {
   const story = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const sequence = useRef<HTMLVideoElement>(null);
   const progress = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<{
-    item: "film" | number;
+    item: number;
     instant: boolean;
   } | null>(null);
   const [loaded, setLoaded] = useState(0);
@@ -185,7 +193,6 @@ export default function Deck({ deck }: { deck: DeckContent }) {
 
   useEffect(() => {
     const section = story.current!;
-    const sticky = stage.current!;
     const video = sequence.current!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const controller = new AbortController();
@@ -216,14 +223,10 @@ export default function Deck({ deck }: { deck: DeckContent }) {
 
     function sync() {
       frame = 0;
-      const distance = section.offsetHeight - sticky.offsetHeight;
-      const offset =
-        sticky.getBoundingClientRect().top -
-        section.getBoundingClientRect().top;
+      const distance = scrollDistance();
 
-      // Hold the last frame so the entire fan is easy to select.
       target =
-        distance > 0 ? Math.min(1, Math.max(0, offset / (distance * 0.9))) : 0;
+        distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
       if (progress.current)
         progress.current.style.transform = "scaleX(" + target + ")";
       if (target < 0.98) {
@@ -249,8 +252,7 @@ export default function Deck({ deck }: { deck: DeckContent }) {
       if (loading) return;
       setStill(false);
       if (!source) {
-        // Keep the short scrub sequence seekable even on hosts without
-        // byte-range support. The longer film only loads on request.
+        // Keep the scrub sequence seekable even without byte-range support.
         loading = true;
         try {
           const response = await fetch(assetPath(deck.opening), {
@@ -279,6 +281,7 @@ export default function Deck({ deck }: { deck: DeckContent }) {
     video.addEventListener("loadeddata", schedule);
     video.addEventListener("seeked", seek);
     video.addEventListener("error", fallback);
+    window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     setup();
 
@@ -288,6 +291,7 @@ export default function Deck({ deck }: { deck: DeckContent }) {
       video.removeEventListener("loadeddata", schedule);
       video.removeEventListener("seeked", seek);
       video.removeEventListener("error", fallback);
+      window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
       controller.abort();
@@ -296,15 +300,8 @@ export default function Deck({ deck }: { deck: DeckContent }) {
   }, [deck.opening]);
 
   function togglePack(event: React.MouseEvent<HTMLButtonElement>) {
-    const section = story.current!;
-    const sticky = stage.current!;
-    const top =
-      section.getBoundingClientRect().top -
-      parseFloat(getComputedStyle(sticky).top);
-    const distance = section.offsetHeight - sticky.offsetHeight;
-
-    window.scrollBy({
-      top: top + (spread ? 0 : distance * 0.92),
+    window.scrollTo({
+      top: spread ? 0 : scrollDistance(),
       behavior: event.detail === 0 ? "auto" : "smooth",
     });
   }
@@ -316,7 +313,7 @@ export default function Deck({ deck }: { deck: DeckContent }) {
       className={styles.story}
       data-still={still}
     >
-      <div ref={stage} className={styles.stage}>
+      <div className={styles.stage}>
         <header className={styles.title}>
           <h1 id="deck-title">52+2</h1>
           <p>Playing cards</p>
@@ -396,83 +393,63 @@ export default function Deck({ deck }: { deck: DeckContent }) {
             />
           )}
         </div>
-        <div className={styles.actions}>
-          <StudioButton
-            onClick={(event) =>
-              setView({ item: 0, instant: event.detail === 0 })
-            }
-          >
-            <svg
-              aria-hidden="true"
-              className={styles.cardIcon}
-              fill="var(--studio-bg)"
-              height="22"
-              stroke="currentColor"
-              strokeWidth="1.3"
-              viewBox="0 0 24 24"
-              width="22"
-            >
-              <rect height="15" rx="1.6" width="10" x="7" y="4" />
-              <rect height="15" rx="1.6" width="10" x="7" y="4" />
-              <rect height="15" rx="1.6" width="10" x="7" y="4" />
-            </svg>
-            View cards
-          </StudioButton>
-          <StudioButton
-            onClick={(event) =>
-              setView({ item: "film", instant: event.detail === 0 })
-            }
-          >
-            <Play aria-hidden="true" size={16} strokeWidth={1.5} />
-            Play film
-          </StudioButton>
-        </div>
-        {!still && (
-          <div className={styles.guide}>
-            {spread && (
-              <p>
-                {hovered === null ? "Choose a card" : deck.cards[hovered].name}
-              </p>
+        <BuyNow />
+        <div className={styles.guide} data-spread={spread}>
+          {spread && (
+            <p>
+              {hovered === null ? "Choose a card" : deck.cards[hovered].name}
+            </p>
+          )}
+          <div className={styles.browse}>
+            {!still && (
+              <button
+                className={styles.toggle}
+                type="button"
+                onClick={togglePack}
+              >
+                <ArrowDown aria-hidden="true" size={15} />
+                <span aria-hidden={spread}>Scroll to open</span>
+                <span aria-hidden={!spread}>Close pack</span>
+              </button>
             )}
-            <button type="button" onClick={togglePack}>
-              {spread ? <ArrowUp size={15} /> : <ArrowDown size={15} />}
-              {spread ? "Close pack" : "Scroll to open"}
+            <button
+              aria-haspopup="dialog"
+              type="button"
+              onClick={(event) =>
+                setView({ item: 0, instant: event.detail === 0 })
+              }
+            >
+              <svg
+                aria-hidden="true"
+                className={styles.cardIcon}
+                fill="var(--studio-bg)"
+                height="18"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <rect height="15" rx="1.6" width="10" x="7" y="4" />
+                <rect height="15" rx="1.6" width="10" x="7" y="4" />
+                <rect height="15" rx="1.6" width="10" x="7" y="4" />
+              </svg>
+              View cards
             </button>
+          </div>
+          {!still && (
             <div className={styles.track}>
               <div ref={progress} />
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-      {typeof view?.item === "number" && (
+      {view && (
         <CardViewer
           cards={deck.cards}
           initial={view.item}
           instant={view.instant}
           onClose={() => setView(null)}
         />
-      )}
-      {view?.item === "film" && (
-        <StudioDialog
-          aria-label="52+2 film"
-          className={styles.lightbox}
-          instant={view.instant}
-          onClose={() => setView(null)}
-        >
-          <StudioDialogPanel className={styles.viewer}>
-            <StudioDialogClose label="Close film" />
-            <video
-              autoPlay
-              controls
-              muted
-              playsInline
-              aria-label="The 52+2 pack opens and five cards appear one by one"
-              className={styles.film}
-              poster={assetPath(deck.poster.src)}
-              src={assetPath(deck.film)}
-            />
-          </StudioDialogPanel>
-        </StudioDialog>
       )}
     </section>
   );

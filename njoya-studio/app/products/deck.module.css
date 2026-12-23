@@ -1,9 +1,21 @@
 :global(html):has(.story) {
+  --deck-guide-bottom: max(32px, 4svh);
+  --deck-credit-bottom: calc(var(--deck-guide-bottom) + 14px);
   scroll-behavior: auto;
+  overscroll-behavior-y: none;
 }
 
 :global(.studio-main):has(> .story) {
   padding-bottom: 0;
+}
+
+/* Only the opening sequence should contribute scroll distance. */
+:global(.studio-main):has(> .story) + :global(.studio-footer) {
+  position: fixed;
+  left: 0;
+  bottom: max(var(--deck-credit-bottom), env(safe-area-inset-bottom));
+  display: flex;
+  padding-block: 0;
 }
 
 .story {
@@ -11,7 +23,7 @@
   --screen: calc(100svh - var(--top));
   --art: min(56vw, calc(var(--screen) - 64px), 960px);
   position: relative;
-  height: calc(var(--screen) + 190svh);
+  height: calc(var(--screen) + 171svh);
 }
 
 .story[data-still="true"] {
@@ -19,6 +31,7 @@
 }
 
 .stage {
+  --menu-height: clamp(180px, 25svh, 230px);
   position: sticky;
   top: var(--top);
   height: var(--screen);
@@ -29,7 +42,7 @@
 }
 
 .title,
-.actions,
+.checkout,
 .visual {
   transform: translateY(-5svh);
 }
@@ -87,26 +100,259 @@
   background: transparent;
 }
 
-.actions {
-  justify-self: center;
+.checkout {
+  justify-self: end;
+  width: min(100%, clamp(164px, 14vw, 220px));
+  font-size: clamp(14px, 1.1vw, 18px);
+}
+
+.shipping,
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: clamp(48px, 6svh, 60px);
+  gap: 8px;
+  white-space: nowrap;
+  transform: translateY(var(--shift, 0px)) scale(var(--press, 1));
+}
+
+.shipping {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--studio-line);
+  background: none;
+  cursor: pointer;
+}
+
+.shipping span + span {
+  margin-left: auto;
+}
+
+.shipping:has(span + span) span:first-child {
+  color: var(--studio-muted);
+}
+
+.shipping select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.shipping::after,
+.buy::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--studio-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.shipping[aria-expanded="true"]::after,
+.shipping:has(select:focus-visible)::after,
+.shipping:focus-visible::after,
+.buy:focus-visible::before {
+  transform: scaleX(1);
+}
+
+button.shipping:focus-visible,
+.checkout .buy:focus-visible {
+  outline: 2px solid transparent;
+}
+
+.shipping:focus-visible::after,
+.shipping:has(select:focus-visible)::after,
+.buy:focus-visible::before {
+  height: 2px;
+}
+
+.picker {
+  position: relative;
+}
+
+.shipping[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Keep the menu out of the grid so opening it never reflows the stage. */
+.picker .regions {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--menu-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.picker[data-open="true"] .regions {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.regions [role="listbox"] {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
 }
 
-.actions button {
-  padding-inline: 4px;
-  gap: 14px;
-  color: var(--studio-text);
-  font-size: 14px;
-  font-weight: 400;
-  transition:
-    transform 150ms var(--studio-ease),
-    color 150ms ease;
-}
-
-.actions button + button {
+.picker .regions [role="option"] {
+  flex: 1;
+  min-height: 36px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
   color: var(--studio-muted);
+  background: none;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.regions [data-label] {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+
+.region {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(-30%);
+}
+
+.picker[data-open="true"] .region {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.region svg {
+  color: var(--studio-accent);
+  width: 16px;
+}
+
+.region::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.regions
+  :is([aria-selected="true"], [data-hover], :focus-visible)
+  > [data-label] {
+  color: var(--studio-text);
+}
+
+.regions :focus-visible .region::before {
+  transform: scaleX(1);
+}
+
+.regions :focus-visible .region span {
+  transform: translateX(18px);
+}
+
+.buy {
+  position: relative;
+}
+
+.shippingNote {
+  margin-top: 4px;
+  color: var(--studio-muted);
+  font-size: clamp(12px, 0.95vw, 15px);
+  line-height: 1.4;
+  text-wrap: pretty;
+  transform: translateY(var(--shift, 0px));
+}
+
+.picker[data-open="true"] ~ :is(.buy, .shippingNote) {
+  --shift: var(--menu-height);
+}
+
+.picker[data-open="true"] + .buy::before {
+  top: 0;
+  background: var(--studio-line);
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    --menu-time: 160ms;
+  }
+
+  .stage:has(.picker[data-open="true"]) {
+    --menu-time: 220ms;
+  }
+
+  .stage:has(.picker[data-instant="true"]) {
+    --menu-time: 0ms;
+  }
+
+  .picker .shipping,
+  .picker ~ :is(.buy, .shippingNote),
+  .shipping svg,
+  .shipping::after,
+  .buy::before {
+    transition: transform var(--menu-time) var(--studio-ease);
+  }
+
+  .shipping:active:not(:focus-visible),
+  .buy[href]:active:not(:focus-visible) {
+    --press: 0.975;
+    transition-duration: 110ms;
+  }
+
+  .picker[data-instant="false"][data-open="false"] .regions {
+    transition: visibility 0s 80ms;
+  }
+
+  .picker[data-instant="false"] .region {
+    transition:
+      opacity 80ms ease,
+      transform 100ms var(--studio-ease);
+  }
+
+  .picker[data-instant="false"][data-open="true"] .region {
+    transition-duration: 115ms, 150ms;
+    transition-delay: calc(var(--reveal-delay, 0ms) + var(--order) * 16ms);
+  }
+
+  .picker[data-instant="false"] .region::before,
+  .picker[data-instant="false"] .region span {
+    transition: transform 135ms var(--studio-ease);
+  }
+}
+
+@media (pointer: coarse) {
+  .picker .regions [role="option"] {
+    min-height: 44px;
+  }
+}
+
+.buy:disabled {
+  color: var(--studio-muted);
+  opacity: 0.65;
 }
 
 .cardIcon rect {
@@ -122,11 +368,6 @@
   transform: rotate(19deg) translateX(2px);
 }
 
-.actions button + button svg {
-  margin-inline: 3px;
-  transition: transform 160ms var(--studio-ease);
-}
-
 .render {
   /* Blend the poster and opening video into the page across colour profiles. */
   mask-image: linear-gradient(
@@ -139,6 +380,28 @@
     linear-gradient(to bottom, transparent, black 6%, black 96%, transparent);
   mask-composite: intersect;
   transition: transform 170ms var(--studio-ease);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  /* A straight fade can still reveal the square on phones. Follow the
+     silhouette instead. The fan is widest 44% down the frame. */
+  .render {
+    mask-image: radial-gradient(
+        ellipse 49% 64% at 50% 44%,
+        black 95%,
+        transparent
+      ),
+      radial-gradient(ellipse 80% 49%, black 94%, transparent);
+  }
+
+  /* Keep the same soft edge when the shipping menu shrinks the closed pack. */
+  .render img {
+    mask-image: radial-gradient(
+      ellipse 46% 49% at 50% 49%,
+      black 94%,
+      transparent
+    );
+  }
 }
 
 .fan {
@@ -259,30 +522,28 @@
   transition: none;
 }
 
-.guide button,
-.guide button svg,
-.paging button svg {
-  transition:
-    transform 160ms var(--studio-ease),
-    color 160ms ease;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .actions button:hover:not(:disabled) {
-    border-color: transparent;
-    background: transparent;
+  .shipping:hover,
+  .buy[href]:hover {
     color: var(--studio-accent);
   }
 
-  .actions button:hover .cardIcon rect:first-child {
+  .regions [data-hover] .region::before {
+    transform: scaleX(1);
+  }
+
+  .regions [data-hover] .region span {
+    transform: translateX(18px);
+  }
+
+  .browse button:hover .cardIcon rect:first-child {
     transform: rotate(-32deg) translateX(-3px);
   }
 
-  .actions button:hover .cardIcon rect:nth-child(2) {
+  .browse button:hover .cardIcon rect:nth-child(2) {
     transform: rotate(32deg) translateX(3px);
   }
 
-  .actions button + button:hover svg,
   .paging button:last-child:hover svg {
     transform: translateX(2px);
   }
@@ -295,22 +556,20 @@
     color: var(--studio-text);
   }
 
-  .guide button:hover svg {
-    transform: translateY(2px);
-  }
-
-  .guide p + button:hover svg {
-    transform: translateY(-2px);
-  }
-
   .fan button[data-highlighted="true"]:hover > span {
     transform: translateY(-13%) scale(1.025);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .guide button:not(:focus-visible),
+  .guide button:not(:focus-visible) svg,
+  .paging button svg {
+    transition: transform 160ms var(--studio-ease);
+  }
+
   .visual:has(.open:active) .render,
-  .guide button:active {
+  .guide button:active:not(:focus-visible) {
     transform: scale(0.975);
   }
 
@@ -321,10 +580,10 @@
 
 .guide {
   position: absolute;
-  bottom: max(32px, 4svh);
+  bottom: var(--deck-guide-bottom);
   left: 50%;
   transform: translateX(-50%);
-  min-width: 120px;
+  width: max-content;
   text-align: center;
   color: var(--studio-muted);
   font-size: 12px;
@@ -335,11 +594,69 @@
   font-size: 14px;
 }
 
-.guide button {
+.browse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.browse button {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+}
+
+.browse button:last-child {
+  color: var(--studio-text);
+}
+
+/* Both labels size the same grid cell, keeping the arrow and divider fixed. */
+.browse .toggle {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+}
+
+.toggle span {
+  grid-area: 1 / 2;
+  white-space: nowrap;
+}
+
+.toggle span[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.guide[data-spread="true"] .toggle svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle:not(:focus-visible) span {
+    transition:
+      opacity 120ms ease,
+      transform 160ms var(--studio-ease);
+  }
+
+  .toggle:not(:focus-visible) span[aria-hidden="true"] {
+    transition-duration: 70ms;
+  }
+}
+
+.browse button + button {
+  position: relative;
+}
+
+.browse button + button::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  width: 1px;
+  height: 12px;
+  background: var(--studio-line);
 }
 
 .track {
@@ -479,32 +796,51 @@ dialog.lightbox::backdrop {
   }
 }
 
-.film {
-  width: min(100vw, 88svh, 1280px);
-  aspect-ratio: 1;
-}
-
 @media (max-width: 767px) {
+  :global(html):has(.story) {
+    --deck-credit-bottom: max(12px, env(safe-area-inset-bottom));
+    --deck-guide-bottom: calc(var(--deck-credit-bottom) + 28px);
+  }
+
+  :global(.studio-main):has(> .story) + :global(.studio-footer) {
+    right: 0;
+    justify-content: center;
+  }
+
+  :global(.studio-main):has(> .story) + :global(.studio-footer) small {
+    font-size: 11px;
+    line-height: 18px;
+  }
+
   .story {
+    --guide-space: calc(var(--deck-guide-bottom) + 64px);
     --art: min(100vw, 54svh);
   }
 
   .stage {
-    padding: 0 0 max(76px, calc(62px + env(safe-area-inset-bottom)));
+    --menu-height: 220px;
+    --pack-scale: 0.42;
+    padding: 8px 0 calc(var(--guide-space) + 12px);
     grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, var(--art)) auto;
     align-content: center;
     justify-items: center;
     gap: clamp(2px, 1.6svh, 18px);
   }
 
   .title,
-  .actions,
+  .checkout,
   .visual {
     transform: none;
   }
 
   .title {
     text-align: center;
+  }
+
+  .visual {
+    width: auto;
+    height: 100%;
   }
 
   .title h1 {
@@ -520,20 +856,37 @@ dialog.lightbox::backdrop {
     margin-top: 2px;
   }
 
-  .actions {
+  .checkout {
+    position: relative;
     justify-self: center;
-    flex-direction: row;
-    align-items: center;
-    gap: 26px;
+    width: min(76vw, 272px);
+    font-size: 14px;
   }
 
-  .actions button {
-    gap: 8px;
-    font-size: 13px;
+  .shipping,
+  .buy {
+    min-height: 46px;
   }
 
-  .guide {
-    bottom: max(16px, env(safe-area-inset-bottom));
+  /* Lift the pack and the question together. Buy now stays under the thumb. */
+  .stage:has(.picker[data-open="true"]) .visual {
+    transform: translateY(var(--pack-lift, calc(var(--menu-height) / -2)))
+      scale(var(--pack-scale));
+    opacity: var(--pack-opacity, 1);
+    pointer-events: none;
+  }
+
+  .picker[data-open="true"] .shipping {
+    --shift: calc(-1 * var(--menu-height));
+  }
+
+  .picker .regions {
+    --reveal-delay: 30ms;
+    inset: auto 0 0;
+  }
+
+  .picker[data-open="true"] ~ :is(.buy, .shippingNote) {
+    --shift: 0px;
   }
 
   .guide p {
@@ -541,25 +894,59 @@ dialog.lightbox::backdrop {
   }
 }
 
-@media (max-height: 640px) and (max-width: 767px) {
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .visual {
+    transition:
+      transform var(--menu-time) var(--studio-ease),
+      opacity min(100ms, var(--menu-time)) ease;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 789px), (max-width: 359px) {
+  .stage {
+    --pack-scale: 0.24;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 767px) {
+  :global(html):has(.story) {
+    --deck-credit-bottom: max(8px, env(safe-area-inset-bottom));
+    --deck-guide-bottom: calc(var(--deck-credit-bottom) + 24px);
+  }
+
   .story {
+    --guide-space: calc(var(--deck-guide-bottom) + 58px);
     --art: min(92vw, 44svh);
   }
 
   .stage {
+    --pack-lift: -8px;
+    --pack-scale: 0.96;
+    --pack-opacity: 0;
     gap: 0;
   }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
+  :global(.studio-main):has(> .story) + :global(.studio-footer) {
+    right: auto;
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
   .story {
     --art: min(44vw, calc(var(--screen) - 50px));
   }
 
   .stage {
     grid-template-columns: 1fr var(--art) 1fr;
+    grid-template-rows: auto;
     padding: 0 4vw 56px;
     gap: 0;
+  }
+
+  .visual {
+    width: var(--art);
+    height: auto;
   }
 
   .title {
@@ -576,15 +963,14 @@ dialog.lightbox::backdrop {
     font-size: 12px;
   }
 
-  .actions {
-    flex-direction: column;
-    align-items: flex-start;
+  .checkout {
     justify-self: end;
-    gap: 0;
+    width: min(100%, 168px);
+    font-size: 13px;
   }
 
   .title,
-  .actions,
+  .checkout,
   .visual {
     transform: none;
   }
@@ -594,8 +980,9 @@ dialog.lightbox::backdrop {
   }
 
   .guide p {
-    display: inline;
-    margin-right: 16px;
+    position: absolute;
+    bottom: 100%;
+    width: 100%;
   }
 
   .lightbox .viewer {
@@ -612,7 +999,6 @@ dialog.lightbox::backdrop {
     height: auto;
   }
 
-  .guide,
   .visual video {
     display: none;
   }

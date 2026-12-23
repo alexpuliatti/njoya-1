@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createCardWheel } from "../app/products/card-wheel.mjs";
+import {
+  checkoutFor,
+  destinations,
+  deviceRegion,
+  regionForZone,
+} from "../app/products/checkout.mjs";
 import { deckSchema } from "../lib/content/schema.mjs";
 
 const deck = deckSchema.parse(
@@ -10,6 +16,92 @@ const deck = deckSchema.parse(
     readFileSync(new URL("../content/52-plus-2-product.json", import.meta.url)),
   ),
 );
+
+test("52+2 leaves checkout unset for unknown and nearby unsupported zones", () => {
+  for (const zone of [
+    "",
+    undefined,
+    "UTC",
+    "Etc/GMT+5",
+    "Europe/Unknown",
+    "America/Toronto",
+    "America/Vancouver",
+    "America/Mexico_City",
+    "America/Sao_Paulo",
+    "Asia/Hong_Kong",
+    "Asia/Macau",
+    "Asia/Taipei",
+    "Asia/Seoul",
+    "Asia/Singapore",
+    "Australia/Sydney",
+    "US/Samoa",
+  ]) {
+    assert.equal(regionForZone(zone), "", zone);
+    assert.equal(checkoutFor(regionForZone(zone)), undefined);
+  }
+});
+
+test("52+2 maps all five device regions and manual choices to the supplied links", () => {
+  const examples = [
+    ["Europe/London", "UK", "fZu3cubD99HR2Y79JI0VO00"],
+    ["Europe/Rome", "Europe", "dRm3cu36D7zJcyH3lk0VO01"],
+    ["America/New_York", "USA", "cNi28q4aH07h56f1dc0VO02"],
+    ["Asia/Shanghai", "China", "eVq28q7mT9HRbuDdZY0VO03"],
+    ["Asia/Tokyo", "Japan", "4gM5kC0Yv5rBaqzbRQ0VO04"],
+  ];
+
+  assert.equal(destinations.length, examples.length);
+  const previous = process.env.TZ;
+  try {
+    for (const [zone, name, id] of examples) {
+      process.env.TZ = zone;
+      const expected = { name, href: `https://buy.stripe.com/${id}` };
+
+      assert.deepEqual(checkoutFor(deviceRegion()), expected, zone);
+      assert.deepEqual(checkoutFor(name), expected, name);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+});
+
+test("52+2 includes regional time zones and older browser names", () => {
+  const zones = {
+    UK: ["GB", "Europe/Belfast"],
+    Europe: [
+      "Europe/Dublin",
+      "Europe/Paris",
+      "Europe/Berlin",
+      "Europe/Zurich",
+      "Europe/Kyiv",
+      "Europe/Kiev",
+      "Atlantic/Canary",
+      "Atlantic/Azores",
+      "Asia/Nicosia",
+      "Atlantic/Reykjavik",
+    ],
+    USA: [
+      "America/Los_Angeles",
+      "America/Chicago",
+      "America/Phoenix",
+      "America/Denver",
+      "America/Indiana/Indianapolis",
+      "America/Indianapolis",
+      "America/Kentucky/Louisville",
+      "America/Louisville",
+      "America/Anchorage",
+      "America/Adak",
+      "Pacific/Honolulu",
+      "US/Eastern",
+    ],
+    China: ["Asia/Urumqi", "Asia/Chongqing", "PRC"],
+    Japan: ["Japan"],
+  };
+  for (const [name, group] of Object.entries(zones)) {
+    for (const zone of group) assert.equal(regionForZone(zone), name, zone);
+  }
+});
 
 test("52+2 card targets follow the artwork in the rendered fan", () => {
   assert.deepEqual(
