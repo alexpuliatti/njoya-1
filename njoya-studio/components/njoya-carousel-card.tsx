@@ -322,7 +322,7 @@ export default function NjoyaCarouselCard({
         {/* Keep the gradient behind the overlaid home titles only. */}
         <div
           ref={gradRef}
-          className="pointer-events-none absolute inset-0 z-[1]"
+          className="project-card-shade pointer-events-none absolute inset-0 z-[1]"
           hidden={!home}
           style={{
             background:

@@ -186,7 +186,7 @@
   backdrop-filter: blur(8px);
   transition: background-color 180ms ease;
 }
-.studio-dialog[data-closing="true"]::backdrop {
+.studio-dialog[data-closing="true"]:not([data-morph])::backdrop {
   background: transparent;
   backdrop-filter: none;
 }
@@ -205,6 +205,23 @@
   scrollbar-width: thin;
   scrollbar-color: #756459 transparent;
 }
+/* Let the selected photograph move before the surrounding panel appears. */
+.studio-dialog[data-morph]::backdrop {
+  animation: project-backdrop-in 140ms linear;
+}
+@keyframes project-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.studio-dialog[data-morph][data-closing]::backdrop {
+  animation: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out 200ms;
+}
+.studio-dialog[data-morph="reversing"][data-closing]::backdrop {
+  transition: opacity 100ms linear;
+}
 .studio-morph-proxy {
   position: fixed;
   top: 0;
@@ -212,6 +229,14 @@
   z-index: 5;
   overflow: hidden;
   pointer-events: none;
+  transform-origin: 0 0;
+}
+.studio-morph-proxy > img,
+.studio-morph-proxy > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
   transform-origin: 0 0;
 }
 .project-dialog-panel {

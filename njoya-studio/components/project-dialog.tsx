@@ -91,7 +91,10 @@ function ProjectPanel({
   return (
     <StudioDialogPanel className="project-dialog-panel">
       <header className="project-dialog-toolbar">
-        <BackLink label={backLabel} onClick={() => close()} />
+        <BackLink
+          label={backLabel}
+          onClick={(event) => close(event.detail === 0)}
+        />
         <div className="viewer-actions">
           <button
             aria-label="Search projects"

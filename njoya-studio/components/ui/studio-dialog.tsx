@@ -15,6 +15,7 @@ import {
   useRef,
 } from "react";
 
+import { startProjectTransition } from "./project-transition";
 import { StudioCloseButton } from "./studio-button";
 
 type MorphSource = { image: HTMLImageElement; instant?: boolean };
@@ -73,13 +74,10 @@ export function StudioDialog({
     const hero = heroRef.current;
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
-    const previousVisibility = source?.image.style.visibility ?? "";
-    const previousHeroVisibility = hero?.style.visibility ?? "";
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animations = new Set<Animation>();
     let closing = false;
     let disposed = false;
-    let proxy: HTMLDivElement | null = null;
     let outsidePointerDown = false;
     const onPointerDown = (event: PointerEvent) => {
       outsidePointerDown = event.target === dialog;
@@ -106,48 +104,6 @@ export function StudioDialog({
       animations.forEach((animation) => animation.cancel());
       animations.clear();
     };
-    const makeProxy = (from: DOMRect, to: DOMRect, returning: boolean) => {
-      if (!source || !hero) return Promise.resolve();
-      proxy?.remove();
-      proxy = document.createElement("div");
-      const image = source.image.cloneNode() as HTMLImageElement;
-
-      image.removeAttribute("id");
-      image.removeAttribute("srcset");
-      image.src = source.image.currentSrc || source.image.src;
-      image.alt = "";
-      image.style.cssText =
-        "width:100%;height:100%;object-fit:cover;object-position:top;display:block";
-      proxy.className = "studio-morph-proxy";
-      proxy.setAttribute("aria-hidden", "true");
-      Object.assign(proxy.style, {
-        width: `${to.width}px`,
-        height: `${to.height}px`,
-      });
-      proxy.append(image);
-      dialog.append(proxy);
-      const fromRadius = getComputedStyle(
-        returning ? hero : source.image,
-      ).borderRadius;
-      const toRadius = getComputedStyle(
-        returning ? source.image : hero,
-      ).borderRadius;
-
-      return play(
-        proxy,
-        [
-          {
-            transform: `translate(${from.left}px, ${from.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
-            borderRadius: fromRadius,
-          },
-          {
-            transform: `translate(${to.left}px, ${to.top}px) scale(1, 1)`,
-            borderRadius: toRadius,
-          },
-        ],
-        returning ? 300 : 420,
-      );
-    };
 
     document.body.style.overflow = "hidden";
     dialog.addEventListener("pointerdown", onPointerDown);
@@ -158,9 +114,12 @@ export function StudioDialog({
       panel.querySelector<HTMLElement>("button, a[href], input")
     )?.focus({ preventScroll: true });
     const instant = instantRef.current || source?.instant || motion.matches;
-    const target = hero?.getBoundingClientRect();
+    const transition =
+      !instant && source && hero
+        ? startProjectTransition(dialog, panel, hero, source.image)
+        : undefined;
 
-    if (!instant) {
+    if (!instant && !transition) {
       void play(
         panel,
         [
@@ -169,67 +128,32 @@ export function StudioDialog({
         ],
         260,
       );
-      if (source && hero && target?.width && target.height) {
-        const from = source.image.getBoundingClientRect();
-
-        source.image.style.visibility = "hidden";
-        hero.style.visibility = "hidden";
-        void makeProxy(from, target, false).then(async () => {
-          const image = hero.querySelector("img");
-
-          if (image && !image.complete)
-            await image.decode().catch(() => undefined);
-          if (disposed || closing) return;
-          hero.style.visibility = previousHeroVisibility;
-          proxy?.remove();
-          proxy = null;
-        });
-      }
     }
 
     closeRef.current = async (immediate = false) => {
       if (closing) return;
       closing = true;
-      const from =
-        proxy?.getBoundingClientRect() ?? hero?.getBoundingClientRect();
-      const opacity = getComputedStyle(panel).opacity;
-
-      stop();
-      dialog.dataset.closing = "true";
       if (instant || immediate || motion.matches) {
         onCloseRef.current();
 
         return;
       }
-      const to = source?.image.isConnected
-        ? source.image.getBoundingClientRect()
-        : null;
-      const canReturn =
-        from &&
-        to &&
-        from.width > 0 &&
-        from.height > 0 &&
-        from.bottom > 0 &&
-        from.top < window.innerHeight &&
-        to.width > 0 &&
-        to.height > 0 &&
-        to.bottom > 0 &&
-        to.top < window.innerHeight;
-      const fade = play(panel, [{ opacity }, { opacity: 0 }], 180);
+      dialog.dataset.closing = "true";
+      if (transition) await transition.close();
+      else {
+        const opacity = getComputedStyle(panel).opacity;
 
-      if (canReturn && hero) {
-        hero.style.visibility = "hidden";
-        await makeProxy(from, to, true);
-      } else await fade;
+        stop();
+        await play(panel, [{ opacity }, { opacity: 0 }], 180);
+      }
       if (!disposed) onCloseRef.current();
     };
 
     return () => {
       disposed = true;
       stop();
-      proxy?.remove();
-      if (source) source.image.style.visibility = previousVisibility;
-      if (hero) hero.style.visibility = previousHeroVisibility;
+      transition?.dispose();
+      delete dialog.dataset.closing;
       dialog.close();
       dialog.removeEventListener("pointerdown", onPointerDown);
       dialog.removeEventListener("click", onBackdropClick);
