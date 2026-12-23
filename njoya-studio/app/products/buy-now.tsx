@@ -13,6 +13,7 @@ import {
   deviceRegion,
 } from "./checkout.mjs";
 import styles from "./deck.module.css";
+import TermsDialog from "./terms-dialog";
 
 function ShippingPicker({
   region,
@@ -31,8 +32,10 @@ function ShippingPicker({
   const menu = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    // Leave room for the shipping note below the expanded menu.
-    const media = window.matchMedia("(min-height: 640px)");
+    // Keep the expanded menu clear of the title and purchase controls.
+    const media = window.matchMedia(
+      "(min-height: 640px) and (min-width: 768px), (min-height: 700px)",
+    );
     const sync = () => {
       setHasRoom(media.matches && CSS.supports("selector(:has(*))"));
       setOpen(false);
@@ -186,6 +189,7 @@ type PreviewRates =
 export default function BuyNow() {
   const [region, setRegion] = useState("");
   const [open, setOpen] = useState(false);
+  const [terms, setTerms] = useState<"keyboard" | "pointer" | null>(null);
   const [packs, setPacks] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -359,6 +363,28 @@ export default function BuyNow() {
           Buying more than one pack? At checkout, increase the quantity, then
           select the matching shipping method.
         </p>
+      )}
+      <button
+        aria-haspopup="dialog"
+        className={styles.termsButton}
+        type="button"
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          setOpen(false);
+          setTerms(event.detail === 0 ? "keyboard" : "pointer");
+        }}
+        onMouseDown={(event) => {
+          // As with Buy now, keep the target still until the click lands.
+          if (open && event.button === 0) event.preventDefault();
+        }}
+      >
+        Terms and Conditions
+      </button>
+      {terms && (
+        <TermsDialog
+          instant={terms === "keyboard"}
+          onClose={() => setTerms(null)}
+        />
       )}
     </fieldset>
   );

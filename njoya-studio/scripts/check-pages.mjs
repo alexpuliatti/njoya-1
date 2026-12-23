@@ -97,8 +97,13 @@ for (const category of shootCategories) {
 }
 for (const route of routes)
   assert.ok(await exists(pagePath(route)), `Missing static page: ${route}`);
+const product = await fs.readFile(pagePath("/products"), "utf8");
+assert.match(
+  product,
+  /<button\b[^>]*aria-haspopup="dialog"[^>]*>Terms and Conditions<\/button>/,
+  "Missing purchase terms on the 52+2 page",
+);
 if (process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true") {
-  const product = await fs.readFile(pagePath("/products"), "utf8");
   assert.ok(
     product.includes('aria-label="Quantity of packs"') &&
       !product.includes("pack-shipping-note"),
