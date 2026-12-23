@@ -316,7 +316,7 @@ export default function BuyNow({
                 setPacks(Number(event.target.value));
               }}
             >
-              {Array.from({ length: 15 }, (_, i) => (
+              {ukPrices.map((_, i) => (
                 <option key={i + 1} value={i + 1}>
                   {i + 1}
                 </option>

@@ -1,12 +1,17 @@
 # 52+2 checkout
 
-The static site sends a destination, a pack count from 1 to 15 and a random
+The static site sends a destination, a pack count and a random
 request ID to `https://njoya-checkout.njoyastudios.workers.dev`. The Worker
 uses the £20 base price and one delivery tier from
 [`52-plus-2-shipping-rates.json`](../njoya-studio/docs/52-plus-2-shipping-rates.json).
 Stripe collects the shipping address, accepts only the selected destination's
 countries and keeps the quantity fixed. Check payment status in Stripe before
 fulfilling an order. The return URL alone cannot confirm payment.
+
+The [per-order limit](../njoya-studio/lib/52-plus-2-limits.mjs) applies to all
+destinations. It is updated manually after sales. Deploy both the Worker and
+the site when it changes. Shipping tiers describe the carrier rates and can
+extend beyond the current limit.
 
 ## UK pricing
 

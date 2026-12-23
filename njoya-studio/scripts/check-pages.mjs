@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { maxPacksPerOrder } from "../lib/52-plus-2-limits.mjs";
 import { assertExportMedia } from "./export-media.mjs";
 import { matchesSearch } from "../lib/content/search.mjs";
 import { shootCategories, shootSettingSchema } from "../lib/content/shoot-settings.mjs";
@@ -104,10 +105,17 @@ assert.match(
   "Missing purchase terms on the 52+2 page",
 );
 if (process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true") {
+  const choices = product.match(
+    /<select\b[^>]*aria-label="Quantity of packs"[^>]*>(.*?)<\/select>/s,
+  )?.[1];
   assert.ok(
-    product.includes('aria-label="Quantity of packs"') &&
-      !product.includes("pack-shipping-note"),
+    choices && !product.includes("pack-shipping-note"),
     "Expected the 52+2 quantity selector without the manual shipping notice",
+  );
+  assert.deepEqual(
+    Array.from(choices.matchAll(/<option\b[^>]*value="(\d+)"/g), (m) => Number(m[1])),
+    Array.from({ length: maxPacksPerOrder }, (_, i) => i + 1),
+    "52+2 quantity choices must match the checkout limit",
   );
 }
 for (const [url, destination] of Object.entries(aliases)) {

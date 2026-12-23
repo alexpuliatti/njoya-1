@@ -2,6 +2,7 @@ import { exports } from "cloudflare:workers";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import worker from "../src/index.ts";
 import catalog from "../../njoya-studio/docs/52-plus-2-shipping-rates.json";
+import { maxPacksPerOrder } from "../../njoya-studio/lib/52-plus-2-limits.mjs";
 
 const origin = "https://njoyastudios.com";
 const endpoint = "https://example.com/checkout/";
@@ -24,7 +25,7 @@ it("serves preflight in the Worker runtime without calling Stripe", async () => 
 	expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
 });
 
-it("keeps all 60 international orders on their existing product and delivery rates", async () => {
+it("keeps all available international orders on their existing product and delivery rates", async () => {
 	const stripe = vi.spyOn(globalThis, "fetch");
 	const expected = {
 		Europe: [
@@ -67,7 +68,7 @@ it("keeps all 60 international orders on their existing product and delivery rat
 	};
 	const ids = new Set<string>();
 	for (const region of ["Europe", "USA", "China", "Japan"] as const) {
-		for (let packs = 1; packs <= 15; packs++) {
+		for (let packs = 1; packs <= maxPacksPerOrder; packs++) {
 			const tier = expected[region].findIndex(([max]) => packs <= max);
 			const rate = catalog.regions[region][tier];
 			const shipping = expected[region][tier][1];
@@ -107,7 +108,7 @@ it("keeps all 60 international orders on their existing product and delivery rat
 		}
 	}
 	expect(ids.size).toBe(20);
-	expect(stripe).toHaveBeenCalledTimes(60);
+	expect(stripe).toHaveBeenCalledTimes(4 * maxPacksPerOrder);
 });
 
 function ukSession(packs: number, shipping: number, live = true) {
@@ -126,7 +127,7 @@ it("includes 20% UK VAT on each pack and one delivery, and records the split on 
 	const deliveries = [
 		600, 660, 780, 780, 960, 960, 960, 960, 1320, 1320, 1320, 1320, 1320, 1320, 1320,
 	];
-	for (const [i, shipping] of deliveries.entries()) {
+	for (const [i, shipping] of deliveries.slice(0, maxPacksPerOrder).entries()) {
 		const packs = i + 1;
 		const vat = packs * 400 + shipping / 6;
 		stripe.mockResolvedValueOnce(Response.json(ukSession(packs, shipping)));
@@ -184,6 +185,12 @@ it("rejects invalid requests, rate limits and missing credentials before calling
 	const stripe = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected request"));
 	for (const path of [
 		"UK/0",
+		"UK/14",
+		"Europe/14",
+		"USA/14",
+		"China/14",
+		"Japan/14",
+		"UK/15",
 		"UK/16",
 		"UK/1.5",
 		"UK/01",

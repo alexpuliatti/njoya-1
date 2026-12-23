@@ -34,7 +34,7 @@ function isRegion(value: string): value is Region {
 }
 
 function orderFrom(url: URL) {
-	const match = /^\/checkout\/([A-Za-z]+)\/([1-9]|1[0-5])$/.exec(url.pathname);
+	const match = /^\/checkout\/([A-Za-z]+)\/([1-9]\d*)$/.exec(url.pathname);
 	if (!match || url.search || !isRegion(match[1])) {
 		return;
 	}

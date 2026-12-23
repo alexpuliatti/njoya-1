@@ -29,17 +29,19 @@ test("52+2 submits the region and pack count and accepts only Stripe Checkout UR
     ["Other", 1],
     ["UK", 0],
     ["Europe", 1.5],
+    ["UK", 14],
+    ["Japan", 15],
     ["USA", 16],
   ]) {
     await assert.rejects(createCheckout(region, count, id), /Invalid order/);
   }
   assert.equal(request.mock.callCount(), 0);
-  assert.equal(await createCheckout("Japan", 15, id), stripe);
+  assert.equal(await createCheckout("Japan", 13, id), stripe);
   const [url, options] = request.mock.calls[0].arguments;
 
   assert.equal(
     url,
-    "https://njoya-checkout.njoyastudios.workers.dev/checkout/Japan/15",
+    "https://njoya-checkout.njoyastudios.workers.dev/checkout/Japan/13",
   );
   assert.equal(options.method, "POST");
   assert.equal(options.headers["Idempotency-Key"], id);

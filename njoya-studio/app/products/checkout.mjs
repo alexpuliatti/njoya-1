@@ -1,3 +1,5 @@
+import { maxPacksPerOrder } from "../../lib/52-plus-2-limits.mjs";
+
 export const destinations = [
   { name: "UK", href: "https://buy.stripe.com/fZu3cubD99HR2Y79JI0VO00" },
   { name: "Europe", href: "https://buy.stripe.com/dRm3cu36D7zJcyH3lk0VO01" },
@@ -15,7 +17,7 @@ export async function createCheckout(region, packs, id, signal) {
     !checkoutFor(region) ||
     !Number.isInteger(packs) ||
     packs < 1 ||
-    packs > 15
+    packs > maxPacksPerOrder
   ) {
     throw new Error("Invalid order");
   }
