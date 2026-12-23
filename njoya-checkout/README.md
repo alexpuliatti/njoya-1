@@ -34,6 +34,10 @@ stable across deploys. The live and test objects have separate storage.
   as a fallback. For earlier site checkouts that predate automatic expiry,
   it asks Stripe to expire open unpaid sessions older than 30 minutes only
   after checking for an active payment. An API error leaves the hold intact.
+- To check quantities, filter the checkout Worker's logs for
+  `inventory_balance`. The latest record shows `available`, `held` and
+  `paid` in packs since the 13-pack opening balance. It excludes the first
+  two sales. Verify payments in Stripe before dispatch.
 - Off-site sales, old standalone Payment Links and refunds do not automatically
   adjust stock. Direct buyers to the product page. Check actual returned
   stock before restocking. Never reset storage to clear a reservation.

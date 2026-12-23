@@ -155,14 +155,20 @@ export class PackInventory extends DurableObject<Env> {
 		};
 	}
 
+	// Give the studio a private tally in Workers Logs without exposing order
+	// details or sales figures to the public stock endpoint.
+	private lastBalance?: string;
 	stock() {
 		const orders = this.orders();
-		const available = initialStock - orders.reduce((n, item) => n + item.packs, 0);
-		return {
-			available: Math.max(0, available),
-			soldOut:
-				orders.filter((item) => item.paid).reduce((n, item) => n + item.packs, 0) >= initialStock,
-		};
+		const paid = orders.reduce((n, item) => n + (item.paid ? item.packs : 0), 0);
+		const held = orders.reduce((n, item) => n + (item.paid ? 0 : item.packs), 0);
+		const available = Math.max(0, initialStock - held - paid);
+		const balance = [paid, held].join("/");
+		if (this.live && this.lastBalance !== balance) {
+			this.lastBalance = balance;
+			console.log({ message: "inventory_balance", available, held, paid });
+		}
+		return { available, soldOut: paid >= initialStock };
 	}
 
 	async reserve(id: string, region: string, packs: number): Promise<Start> {
@@ -210,6 +216,7 @@ export class PackInventory extends DurableObject<Env> {
 			return false;
 		}
 		this.kv.put(prefix + id, { ...order, session });
+		this.stock();
 		return true;
 	}
 
@@ -228,6 +235,7 @@ export class PackInventory extends DurableObject<Env> {
 		} else if (session.payment_status === "unpaid" && (session.status === "expired" || failed)) {
 			this.kv.delete(prefix + order.id);
 		}
+		this.stock();
 	}
 
 	async notify(body: string, signature: string) {
