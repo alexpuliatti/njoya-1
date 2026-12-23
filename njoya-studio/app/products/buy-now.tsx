@@ -6,7 +6,12 @@ import { Listbox, ListboxItem } from "@nextui-org/listbox";
 import { ArrowUpRight, ChevronDown, Spade } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { checkoutFor, destinations, deviceRegion } from "./checkout.mjs";
+import {
+  checkoutFor,
+  createCheckout,
+  destinations,
+  deviceRegion,
+} from "./checkout.mjs";
 import styles from "./deck.module.css";
 
 function ShippingPicker({
@@ -173,9 +178,23 @@ function ShippingPicker({
   );
 }
 
+const automaticShipping = process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true";
+
+type PreviewRates =
+  (typeof import("../../docs/52-plus-2-shipping-rates.json"))["regions"];
+
 export default function BuyNow() {
   const [region, setRegion] = useState("");
   const [open, setOpen] = useState(false);
+  const [packs, setPacks] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const [previewRates, setPreviewRates] = useState<PreviewRates>();
+  const preview = previewRates?.[region as keyof PreviewRates]?.find(
+    ({ minPacks, maxPacks }) => packs >= minPacks && packs <= maxPacks,
+  );
+  const attempt = useRef<string>();
+  const pending = useRef<AbortController>();
   const destination = checkoutFor(region);
 
   useEffect(() => {
@@ -185,6 +204,67 @@ export default function BuyNow() {
     setRegion((current) => current || suggested);
   }, []);
 
+  useEffect(() => {
+    function cancel() {
+      pending.current?.abort();
+      pending.current = undefined;
+    }
+
+    window.addEventListener("pagehide", cancel);
+
+    return () => {
+      window.removeEventListener("pagehide", cancel);
+      cancel();
+    };
+  }, []);
+
+  function resetOrder() {
+    attempt.current = undefined;
+    setError(false);
+  }
+
+  async function goToCheckout() {
+    if (!destination || pending.current) return;
+    setOpen(false);
+    setError(false);
+    setBusy(true);
+    const request = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), 15000);
+
+    pending.current = request;
+    try {
+      // Local previews use the same rate table without creating a live session.
+      if (process.env.NODE_ENV === "development") {
+        const { default: catalog } = await import(
+          "../../docs/52-plus-2-shipping-rates.json"
+        );
+
+        setPreviewRates(catalog.regions);
+
+        return;
+      }
+
+      // Reuse the same Stripe session if the response was lost on the way back.
+      attempt.current ??= crypto.randomUUID();
+      const url = await createCheckout(
+        destination.name,
+        packs,
+        attempt.current,
+        request.signal,
+      );
+
+      if (pending.current !== request) return;
+      window.location.assign(url);
+      resetOrder();
+    } catch {
+      if (pending.current === request) setError(true);
+    } finally {
+      window.clearTimeout(timeout);
+      pending.current = undefined;
+      setBusy(false);
+    }
+  }
+
   const caption = (
     <>
       Buy now <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.6} />
@@ -192,14 +272,65 @@ export default function BuyNow() {
   );
 
   return (
-    <div className={styles.checkout}>
+    <fieldset className={styles.checkout} disabled={busy}>
       <ShippingPicker
         open={open}
         region={region}
         setOpen={setOpen}
-        onChange={setRegion}
+        onChange={(name) => {
+          if (region !== name) resetOrder();
+          setRegion(name);
+        }}
       />
-      {destination ? (
+      {automaticShipping ? (
+        <>
+          <label className={styles.shipping}>
+            <span>Quantity</span>
+            <span>{packs}</span>
+            <ChevronDown aria-hidden="true" size={16} strokeWidth={1.6} />
+            <select
+              aria-label="Quantity of packs"
+              value={packs}
+              onChange={(event) => {
+                resetOrder();
+                setPacks(Number(event.target.value));
+              }}
+            >
+              {Array.from({ length: 15 }, (_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            aria-busy={busy}
+            className={styles.buy}
+            disabled={!destination || busy}
+            type="button"
+            onClick={goToCheckout}
+            onMouseDown={(event) => {
+              if (open && event.button === 0) event.preventDefault();
+            }}
+          >
+            {busy ? "Opening checkout…" : caption}
+          </button>
+          {process.env.NODE_ENV === "development" && preview && (
+            <p className={styles.shippingNote} role="status">
+              Local preview
+              <br />
+              Shipping £{(preview.amountPence / 100).toFixed(2)}
+              <br />
+              Total £{(packs * 20 + preview.amountPence / 100).toFixed(2)}
+            </p>
+          )}
+          {error && (
+            <p className={styles.shippingNote} role="alert">
+              Couldn’t open checkout. Please try again.
+            </p>
+          )}
+        </>
+      ) : destination ? (
         <a
           aria-describedby="pack-shipping-note"
           aria-label={`Buy now, ship to ${destination.name}`}
@@ -223,10 +354,12 @@ export default function BuyNow() {
           {caption}
         </button>
       )}
-      <p className={styles.shippingNote} id="pack-shipping-note">
-        Buying more than one pack? At checkout, increase the quantity, then
-        select the matching shipping method.
-      </p>
-    </div>
+      {!automaticShipping && (
+        <p className={styles.shippingNote} id="pack-shipping-note">
+          Buying more than one pack? At checkout, increase the quantity, then
+          select the matching shipping method.
+        </p>
+      )}
+    </fieldset>
   );
 }

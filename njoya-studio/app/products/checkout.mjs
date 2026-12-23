@@ -10,6 +10,38 @@ export function checkoutFor(region) {
   return destinations.find(({ name }) => name === region);
 }
 
+export async function createCheckout(region, packs, id, signal) {
+  if (
+    !checkoutFor(region) ||
+    !Number.isInteger(packs) ||
+    packs < 1 ||
+    packs > 15
+  ) {
+    throw new Error("Invalid order");
+  }
+  const response = await fetch(
+    `https://njoya-checkout.njoyastudios.workers.dev/checkout/${region}/${packs}`,
+    {
+      method: "POST",
+      headers: { "Idempotency-Key": id },
+      redirect: "error",
+      signal,
+    },
+  );
+
+  if (!response.ok) throw new Error("Checkout unavailable");
+  const { url } = await response.json();
+
+  if (
+    typeof url !== "string" ||
+    !url.startsWith("https://checkout.stripe.com/")
+  ) {
+    throw new Error("Invalid checkout URL");
+  }
+
+  return url;
+}
+
 // Match named zones and their legacy spellings, never offsets or language.
 // The device suggests a checkout. Only a shipping choice determines the URL.
 const zonesByRegion = {

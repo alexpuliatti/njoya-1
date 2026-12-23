@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_AUTOMATIC_SHIPPING: "true"
     permissions:
       contents: read
       pages: read

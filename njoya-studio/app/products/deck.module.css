@@ -102,6 +102,10 @@
 
 .checkout {
   justify-self: end;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   width: min(100%, clamp(164px, 14vw, 220px));
   font-size: clamp(14px, 1.1vw, 18px);
 }
@@ -277,6 +281,10 @@ button.shipping:focus-visible,
   position: relative;
 }
 
+button.buy:enabled {
+  cursor: pointer;
+}
+
 .shippingNote {
   margin-top: 4px;
   color: var(--studio-muted);
@@ -286,7 +294,7 @@ button.shipping:focus-visible,
   transform: translateY(var(--shift, 0px));
 }
 
-.picker[data-open="true"] ~ :is(.buy, .shippingNote) {
+.picker[data-open="true"] ~ :is(.shipping, .buy, .shippingNote) {
   --shift: var(--menu-height);
 }
 
@@ -310,7 +318,7 @@ button.shipping:focus-visible,
   }
 
   .picker .shipping,
-  .picker ~ :is(.buy, .shippingNote),
+  .picker ~ :is(.shipping, .buy, .shippingNote),
   .shipping svg,
   .shipping::after,
   .buy::before {
@@ -318,7 +326,7 @@ button.shipping:focus-visible,
   }
 
   .shipping:active:not(:focus-visible),
-  .buy[href]:active:not(:focus-visible) {
+  .buy:is([href], :enabled):active:not(:focus-visible) {
     --press: 0.975;
     transition-duration: 110ms;
   }
@@ -524,7 +532,7 @@ button.shipping:focus-visible,
 
 @media (hover: hover) and (pointer: fine) {
   .shipping:hover,
-  .buy[href]:hover {
+  .buy:is([href], :enabled):hover {
     color: var(--studio-accent);
   }
 
@@ -885,7 +893,7 @@ dialog.lightbox::backdrop {
     inset: auto 0 0;
   }
 
-  .picker[data-open="true"] ~ :is(.buy, .shippingNote) {
+  .picker[data-open="true"] ~ :is(.shipping, .buy, .shippingNote) {
     --shift: 0px;
   }
 

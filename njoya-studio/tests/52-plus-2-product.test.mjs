@@ -5,6 +5,7 @@ import test from "node:test";
 import { createCardWheel } from "../app/products/card-wheel.mjs";
 import {
   checkoutFor,
+  createCheckout,
   destinations,
   deviceRegion,
   regionForZone,
@@ -16,6 +17,43 @@ const deck = deckSchema.parse(
     readFileSync(new URL("../content/52-plus-2-product.json", import.meta.url)),
   ),
 );
+
+test("52+2 submits the region and pack count and accepts only Stripe Checkout URLs", async (t) => {
+  const stripe = "https://checkout.stripe.com/c/pay/example";
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ url: stripe }),
+  );
+  const id = "11bca142-6528-4d7b-bc64-af63d9329716";
+
+  for (const [region, count] of [
+    ["Other", 1],
+    ["UK", 0],
+    ["Europe", 1.5],
+    ["USA", 16],
+  ]) {
+    await assert.rejects(createCheckout(region, count, id), /Invalid order/);
+  }
+  assert.equal(request.mock.callCount(), 0);
+  assert.equal(await createCheckout("Japan", 15, id), stripe);
+  const [url, options] = request.mock.calls[0].arguments;
+
+  assert.equal(
+    url,
+    "https://njoya-checkout.njoyastudios.workers.dev/checkout/Japan/15",
+  );
+  assert.equal(options.method, "POST");
+  assert.equal(options.headers["Idempotency-Key"], id);
+  assert.equal(options.redirect, "error");
+  assert.equal(options.body, undefined);
+  request.mock.mockImplementation(async () =>
+    Response.json({ url: "https://checkout.stripe.com.example.org/" }),
+  );
+  await assert.rejects(createCheckout("UK", 2, id), /Invalid checkout URL/);
+  request.mock.mockImplementation(
+    async () => new Response(null, { status: 503 }),
+  );
+  await assert.rejects(createCheckout("Europe", 3, id), /Checkout unavailable/);
+});
 
 test("52+2 leaves checkout unset for unknown and nearby unsupported zones", () => {
   for (const zone of [

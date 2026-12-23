@@ -1,0 +1,46 @@
+{
+  "currency": "gbp",
+  "source": "Live 52+2 rates supplied by Njoya. The Worker checks each returned Stripe rate and amount before redirecting.",
+  "regions": {
+    "UK": [
+      { "minPacks": 1, "maxPacks": 1, "amountPence": 500, "shippingRateId": "shr_1UpQynCGG1l29FkqEKUxGCuB" },
+      { "minPacks": 2, "maxPacks": 2, "amountPence": 550, "shippingRateId": "shr_1UpQzRCGG1l29FkqConTDzSj" },
+      { "minPacks": 3, "maxPacks": 4, "amountPence": 650, "shippingRateId": "shr_1UpR1ICGG1l29Fkqm8DSKrR4" },
+      { "minPacks": 5, "maxPacks": 8, "amountPence": 800, "shippingRateId": "shr_1UpR1pCGG1l29FkqZz9LdKes" },
+      { "minPacks": 9, "maxPacks": 15, "amountPence": 1100, "shippingRateId": "shr_1UpR3XCGG1l29FkqVhaHmZP1" }
+    ],
+    "Europe": [
+      { "minPacks": 1, "maxPacks": 1, "amountPence": 1150, "shippingRateId": "shr_1UpRRvCGG1l29FkqQgeJArvP" },
+      { "minPacks": 2, "maxPacks": 3, "amountPence": 1375, "shippingRateId": "shr_1UpRZTCGG1l29FkqonIomdNf" },
+      { "minPacks": 4, "maxPacks": 6, "amountPence": 1650, "shippingRateId": "shr_1UpRbCCGG1l29FkqlHyDhXlp" },
+      { "minPacks": 7, "maxPacks": 10, "amountPence": 2025, "shippingRateId": "shr_1UpRc2CGG1l29FkqfBBHvZEF" },
+      { "minPacks": 11, "maxPacks": 15, "amountPence": 2350, "shippingRateId": "shr_1UpRdeCGG1l29FkqgjTlbmJ6" }
+    ],
+    "USA": [
+      { "minPacks": 1, "maxPacks": 1, "amountPence": 1675, "shippingRateId": "shr_1UpRj5CGG1l29FkqLwSHKlMX" },
+      { "minPacks": 2, "maxPacks": 3, "amountPence": 2450, "shippingRateId": "shr_1UpRjtCGG1l29Fkqm4dqI1zc" },
+      { "minPacks": 4, "maxPacks": 6, "amountPence": 3650, "shippingRateId": "shr_1UpRlMCGG1l29FkqrrUFNSCT" },
+      { "minPacks": 7, "maxPacks": 10, "amountPence": 5100, "shippingRateId": "shr_1UpRmqCGG1l29FkqbDr68yEs" },
+      { "minPacks": 11, "maxPacks": 15, "amountPence": 6450, "shippingRateId": "shr_1UpRnzCGG1l29FkqSLMxiMfz" }
+    ],
+    "China": [
+      { "minPacks": 1, "maxPacks": 1, "amountPence": 1350, "shippingRateId": "shr_1UpRrtCGG1l29FkqinU5MBQE" },
+      { "minPacks": 2, "maxPacks": 2, "amountPence": 1425, "shippingRateId": "shr_1UpRsnCGG1l29Fkqdf3aqeBJ" },
+      { "minPacks": 3, "maxPacks": 4, "amountPence": 1750, "shippingRateId": "shr_1UpRtcCGG1l29FkqVHAILm9K" },
+      { "minPacks": 5, "maxPacks": 8, "amountPence": 2025, "shippingRateId": "shr_1UpRumCGG1l29FkqZK2Z32th" },
+      { "minPacks": 9, "maxPacks": 15, "amountPence": 3050, "shippingRateId": "shr_1UpRvKCGG1l29Fkqx7c35F99" }
+    ],
+    "Japan": [
+      { "minPacks": 1, "maxPacks": 2, "amountPence": 1525, "shippingRateId": "shr_1UpS4MCGG1l29Fkqgnz0peXf" },
+      { "minPacks": 3, "maxPacks": 4, "amountPence": 2000, "shippingRateId": "shr_1UpS5BCGG1l29FkqTZolx1G5" },
+      { "minPacks": 5, "maxPacks": 8, "amountPence": 2900, "shippingRateId": "shr_1UpS6UCGG1l29Fkq6HbY2ATy" },
+      { "minPacks": 9, "maxPacks": 11, "amountPence": 3450, "shippingRateId": "shr_1UpS6yCGG1l29FkqGZNwx0ht" },
+      { "minPacks": 12, "maxPacks": 15, "amountPence": 4225, "shippingRateId": "shr_1UpS7qCGG1l29FkqS0FgMVs0" }
+    ]
+  },
+  "japanNote": "For 1–2 packs the proposed rate is the Royal Mail entry created at 12:21 on 22 Dec 2026. Two earlier entries at the same price overlap and are excluded from the mapping.",
+  "excludedJapanRates": [
+    { "minPacks": 1, "maxPacks": 2, "amountPence": 1525, "shippingRateId": "shr_1UpS3jCGG1l29Fkq8Y2RRsoM" },
+    { "minPacks": 1, "maxPacks": 1, "amountPence": 1525, "shippingRateId": "shr_1UpS2yCGG1l29FkqzO2LQo96" }
+  ]
+}

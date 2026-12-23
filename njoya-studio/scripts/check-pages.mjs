@@ -97,6 +97,14 @@ for (const category of shootCategories) {
 }
 for (const route of routes)
   assert.ok(await exists(pagePath(route)), `Missing static page: ${route}`);
+if (process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true") {
+  const product = await fs.readFile(pagePath("/products"), "utf8");
+  assert.ok(
+    product.includes('aria-label="Quantity of packs"') &&
+      !product.includes("pack-shipping-note"),
+    "Expected the 52+2 quantity selector without the manual shipping notice",
+  );
+}
 for (const [url, destination] of Object.entries(aliases)) {
   const html = await fs.readFile(pagePath(url), "utf8");
   assert.ok(

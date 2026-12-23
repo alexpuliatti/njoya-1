@@ -1,0 +1,191 @@
+import { exports } from "cloudflare:workers";
+import { afterEach, expect, it, vi } from "vite-plus/test";
+import worker from "../src/index.ts";
+import catalog from "../../njoya-studio/docs/52-plus-2-shipping-rates.json";
+
+const origin = "https://njoyastudios.com";
+const endpoint = "https://example.com/checkout/";
+const id = crypto.randomUUID();
+const checkout = "https://checkout.stripe.com/c/pay/example";
+const makeRequest = (path: string, method = "POST", site = origin) =>
+	new Request(endpoint + path, { method, headers: { Origin: site, "Idempotency-Key": id } });
+const bindings = (mode = "live", success = true) => ({
+	STRIPE_SECRET_KEY: mode ? "rk_" + mode + "_fake" : "",
+	CHECKOUT_LIMIT: { limit: () => Promise.resolve({ success }) },
+});
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
+it("serves preflight in the Worker runtime without calling Stripe", async () => {
+	const result = await exports.default.fetch(makeRequest("Europe/2", "OPTIONS"));
+	expect(result.status).toBe(204);
+	expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+});
+
+it("selects just the approved shipping tier at all 75 region/quantity combinations", async () => {
+	const stripe = vi.spyOn(globalThis, "fetch");
+	const expected = {
+		UK: [
+			[1, 500],
+			[2, 550],
+			[4, 650],
+			[8, 800],
+			[15, 1100],
+		],
+		Europe: [
+			[1, 1150],
+			[3, 1375],
+			[6, 1650],
+			[10, 2025],
+			[15, 2350],
+		],
+		USA: [
+			[1, 1675],
+			[3, 2450],
+			[6, 3650],
+			[10, 5100],
+			[15, 6450],
+		],
+		China: [
+			[1, 1350],
+			[2, 1425],
+			[4, 1750],
+			[8, 2025],
+			[15, 3050],
+		],
+		Japan: [
+			[2, 1525],
+			[4, 2000],
+			[8, 2900],
+			[11, 3450],
+			[15, 4225],
+		],
+	};
+	const allowed = {
+		UK: ["GB"],
+		USA: ["US"],
+		China: ["CN"],
+		Japan: ["JP"],
+		Europe:
+			"AD AL AT BA BE BG BY CH CZ DE DK EE ES FI FR GR HR HU IE IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK XK".split(
+				" ",
+			),
+	};
+	const ids = new Set<string>();
+	for (const region of ["UK", "Europe", "USA", "China", "Japan"] as const) {
+		for (let packs = 1; packs <= 15; packs++) {
+			const tier = expected[region].findIndex(([max]) => packs <= max);
+			const rate = catalog.regions[region][tier];
+			const shipping = expected[region][tier][1];
+			ids.add(rate.shippingRateId);
+			stripe.mockResolvedValueOnce(
+				Response.json({
+					livemode: true,
+					currency: "gbp",
+					amount_subtotal: packs * 2000,
+					shipping_options: [{ shipping_rate: rate.shippingRateId, shipping_amount: shipping }],
+					url: checkout,
+				}),
+			);
+			const res = await worker.fetch(makeRequest(region + "/" + packs), bindings());
+			expect(await res.json()).toEqual({ url: checkout });
+			const call = stripe.mock.lastCall;
+			expect(call?.[0]).toBe("https://api.stripe.com/v1/checkout/sessions");
+			const body = call?.[1]?.body;
+			if (typeof body !== "string") {
+				throw new Error("Missing session");
+			}
+			const form = new URLSearchParams(body);
+			expect(form.get("line_items[0][price]")).toBe("price_1Uo2foCGG1l29FkqQARUKi0x");
+			expect(form.get("line_items[0][quantity]")).toBe(String(packs));
+			expect(form.toString()).not.toContain("adjustable_quantity");
+			const options = Array.from(form.entries()).filter(([k]) => k.startsWith("shipping_options"));
+			expect(options).toEqual([["shipping_options[0][shipping_rate]", rate.shippingRateId]]);
+			expect(
+				Array.from(form.entries())
+					.filter(([k]) => k.startsWith("shipping_address"))
+					.map(([, v]) => v)
+					.sort(),
+			).toEqual(allowed[region]);
+			expect(new Headers(call?.[1]?.headers).get("Idempotency-Key")).toBe("njoya-52-" + id);
+		}
+	}
+	expect(ids.size).toBe(25);
+	expect(stripe).toHaveBeenCalledTimes(75);
+});
+
+it("rejects invalid requests, rate limits and missing credentials before calling Stripe", async () => {
+	const stripe = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected request"));
+	for (const path of [
+		"UK/0",
+		"UK/16",
+		"UK/1.5",
+		"UK/01",
+		"Japan/-3",
+		"USA/1?price=1",
+		"constructor/1",
+		"Other/1",
+	]) {
+		expect((await worker.fetch(makeRequest(path), bindings())).status).toBe(400);
+	}
+	expect((await worker.fetch(makeRequest("UK/1", "GET"), bindings())).status).toBe(405);
+	expect(
+		(await worker.fetch(makeRequest("UK/1", "POST", "https://example.org"), bindings())).status,
+	).toBe(403);
+	expect((await worker.fetch(makeRequest("UK/1"), bindings(""))).status).toBe(503);
+	expect((await worker.fetch(makeRequest("UK/1"), bindings("test", false))).status).toBe(429);
+	expect(stripe).not.toHaveBeenCalled();
+});
+
+it("keeps live product and shipping identifiers out of the sandbox", async () => {
+	const stripe = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+		Response.json({
+			livemode: false,
+			currency: "gbp",
+			amount_subtotal: 6000,
+			shipping_options: [{ shipping_rate: "test", shipping_amount: 1375 }],
+			url: checkout,
+		}),
+	);
+	const res = await worker.fetch(makeRequest("Europe/3"), bindings("test"));
+	expect(res.status).toBe(200);
+	const body = stripe.mock.lastCall?.[1]?.body;
+	if (typeof body !== "string") {
+		throw new Error("Missing session");
+	}
+	const form = new URLSearchParams(body);
+	expect(form.get("line_items[0][price_data][unit_amount]")).toBe("2000");
+	expect(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]")).toBe("1375");
+	expect(form.toString()).not.toMatch(/shr_|price_1/);
+});
+
+it("withholds the URL on mismatched rates, totals, untrusted redirects and Stripe failures", async () => {
+	const good = {
+		livemode: true,
+		currency: "gbp",
+		amount_subtotal: 2000,
+		shipping_options: [
+			{ shipping_rate: catalog.regions.UK[0].shippingRateId, shipping_amount: 500 },
+		],
+		url: checkout,
+	};
+	const stripe = vi.spyOn(globalThis, "fetch");
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	for (const change of [
+		{ shipping_options: [] },
+		{ shipping_options: [{ shipping_rate: "other", shipping_amount: 500 }] },
+		{ amount_subtotal: 1 },
+		{ currency: "eur" },
+		{ livemode: false },
+		{ url: "https://example.com/" },
+	]) {
+		stripe.mockResolvedValueOnce(Response.json({ ...good, ...change }));
+		expect((await worker.fetch(makeRequest("UK/1"), bindings())).status).toBe(502);
+	}
+	stripe.mockResolvedValueOnce(new Response("internal details", { status: 400 }));
+	const response = await worker.fetch(makeRequest("UK/1"), bindings());
+	expect(response.status).toBe(502);
+	expect(await response.text()).not.toContain("internal details");
+});
