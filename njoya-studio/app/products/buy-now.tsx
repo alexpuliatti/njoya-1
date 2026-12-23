@@ -216,6 +216,7 @@ export default function BuyNow({
   const attempt = useRef<string>();
   const pending = useRef<AbortController>();
   const destination = checkoutFor(region);
+  const showImportNotice = destination && destination.name !== "UK";
   const uk = region === "UK" && canBuy ? ukPrices[packs - 1] : undefined;
 
   useEffect(() => {
@@ -405,6 +406,7 @@ export default function BuyNow({
       </label>
       <button
         aria-busy={busy}
+        aria-describedby={showImportNotice ? "import-notice" : undefined}
         aria-live="polite"
         className={styles.buy}
         data-stock-notice={
@@ -476,6 +478,16 @@ export default function BuyNow({
       >
         Terms and Conditions
       </button>
+      {showImportNotice && (
+        <p
+          className={`${styles.shippingNote} ${styles.importNotice}`}
+          id="import-notice"
+        >
+          For shipping outside the UK, import duties and VAT may apply on
+          arrival. These are not included in our prices and are the buyer&apos;s
+          responsibility.
+        </p>
+      )}
       {terms && (
         <TermsDialog
           instant={terms === "keyboard"}

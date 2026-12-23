@@ -318,6 +318,18 @@ button.buy:enabled {
   transform: translateY(var(--shift, 0px));
 }
 
+/* Keep the shipping trigger in place as the destination changes. */
+@media (min-width: 768px) and (min-height: 600px) {
+  .importNotice {
+    position: absolute;
+    inset: 100% 0 auto;
+  }
+}
+
+.picker[data-open="true"] ~ .importNotice {
+  visibility: hidden;
+}
+
 .termsButton {
   display: block;
   min-height: 44px;
@@ -1006,12 +1018,25 @@ dialog.lightbox::backdrop {
     --shift: 0px;
   }
 
+  /* Use the note's space for the five choices while the list is open. */
+  .checkout:has(.picker[data-open="true"] ~ .importNotice) {
+    transform: translateY(52px);
+  }
+
+  .stage:has(.importNotice) {
+    --pack-lift: -84px;
+  }
+
   .guide p {
     font-size: 12px;
   }
 }
 
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .checkout {
+    transition: transform var(--menu-time) var(--studio-ease);
+  }
+
   .visual {
     transition:
       transform var(--menu-time) var(--studio-ease),
@@ -1086,6 +1111,27 @@ dialog.lightbox::backdrop {
     font-size: 13px;
   }
 
+  .stage:has(.importNotice) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .checkout:has(.importNotice) {
+    align-self: start;
+    width: min(100%, 208px);
+    max-height: calc(var(--screen) - 6px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .checkout:has(.importNotice) :is(.shipping, .buy, .termsButton) {
+    min-height: clamp(40px, 12svh, 44px);
+  }
+
+  .importNotice {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
   .title,
   .checkout,
   .visual {
@@ -1108,6 +1154,12 @@ dialog.lightbox::backdrop {
 
   .tilt {
     width: 46svh;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 640px) and (orientation: landscape) {
+  .checkout:has(.importNotice) + .guide {
+    left: 46%;
   }
 }
 
