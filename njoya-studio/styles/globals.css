@@ -1344,6 +1344,7 @@ html[data-njoya-intro="skip"] .intro-overlay {
     align-items: center;
   }
   .contact-list a {
+    gap: 8px;
     margin-inline: auto;
   }
   .newsletter-section {
