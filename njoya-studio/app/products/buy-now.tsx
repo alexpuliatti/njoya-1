@@ -224,8 +224,8 @@ export default function BuyNow() {
         </button>
       )}
       <p className={styles.shippingNote} id="pack-shipping-note">
-        Buying more than one pack? Choose the matching shipping method at
-        checkout.
+        Buying more than one pack? At checkout, increase the quantity, then
+        select the matching shipping method.
       </p>
     </div>
   );
