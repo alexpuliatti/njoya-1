@@ -285,6 +285,30 @@ button.buy:enabled {
   cursor: pointer;
 }
 
+.shipping:has(.priceNote),
+.buy:has(.priceNote) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  row-gap: 0;
+  text-align: left;
+}
+
+.shipping:has(.priceNote) {
+  grid-template-columns: 1fr auto auto;
+}
+
+.priceNote {
+  grid-column: 1 / -1;
+  color: var(--studio-muted);
+  font-size: clamp(11px, 0.85vw, 13px);
+  line-height: 1.4;
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
 .shippingNote {
   margin-top: 4px;
   color: var(--studio-muted);

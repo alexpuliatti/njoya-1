@@ -24,16 +24,9 @@ it("serves preflight in the Worker runtime without calling Stripe", async () => 
 	expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
 });
 
-it("selects just the approved shipping tier at all 75 region/quantity combinations", async () => {
+it("keeps all 60 international orders on their existing product and delivery rates", async () => {
 	const stripe = vi.spyOn(globalThis, "fetch");
 	const expected = {
-		UK: [
-			[1, 500],
-			[2, 550],
-			[4, 650],
-			[8, 800],
-			[15, 1100],
-		],
 		Europe: [
 			[1, 1150],
 			[3, 1375],
@@ -64,7 +57,6 @@ it("selects just the approved shipping tier at all 75 region/quantity combinatio
 		],
 	};
 	const allowed = {
-		UK: ["GB"],
 		USA: ["US"],
 		China: ["CN"],
 		Japan: ["JP"],
@@ -74,7 +66,7 @@ it("selects just the approved shipping tier at all 75 region/quantity combinatio
 			),
 	};
 	const ids = new Set<string>();
-	for (const region of ["UK", "Europe", "USA", "China", "Japan"] as const) {
+	for (const region of ["Europe", "USA", "China", "Japan"] as const) {
 		for (let packs = 1; packs <= 15; packs++) {
 			const tier = expected[region].findIndex(([max]) => packs <= max);
 			const rate = catalog.regions[region][tier];
@@ -100,6 +92,8 @@ it("selects just the approved shipping tier at all 75 region/quantity combinatio
 			const form = new URLSearchParams(body);
 			expect(form.get("line_items[0][price]")).toBe("price_1Uo2foCGG1l29FkqQARUKi0x");
 			expect(form.get("line_items[0][quantity]")).toBe(String(packs));
+			expect(form.get("adaptive_pricing[enabled]")).toBe("true");
+			expect(form.toString()).not.toMatch(/vat|tax_behavior|automatic_tax|price_data/);
 			expect(form.toString()).not.toContain("adjustable_quantity");
 			const options = Array.from(form.entries()).filter(([k]) => k.startsWith("shipping_options"));
 			expect(options).toEqual([["shipping_options[0][shipping_rate]", rate.shippingRateId]]);
@@ -112,8 +106,78 @@ it("selects just the approved shipping tier at all 75 region/quantity combinatio
 			expect(new Headers(call?.[1]?.headers).get("Idempotency-Key")).toBe("njoya-52-" + id);
 		}
 	}
-	expect(ids.size).toBe(25);
-	expect(stripe).toHaveBeenCalledTimes(75);
+	expect(ids.size).toBe(20);
+	expect(stripe).toHaveBeenCalledTimes(60);
+});
+
+function ukSession(packs: number, shipping: number, live = true) {
+	return {
+		livemode: live,
+		currency: "gbp",
+		amount_subtotal: packs * 2400,
+		automatic_tax: { enabled: false },
+		shipping_options: [{ shipping_rate: "shr_inline_gross", shipping_amount: shipping }],
+		url: checkout,
+	};
+}
+
+it("includes 20% UK VAT on each pack and one delivery, and records the split on the payment", async () => {
+	const stripe = vi.spyOn(globalThis, "fetch");
+	const deliveries = [
+		600, 660, 780, 780, 960, 960, 960, 960, 1320, 1320, 1320, 1320, 1320, 1320, 1320,
+	];
+	for (const [i, shipping] of deliveries.entries()) {
+		const packs = i + 1;
+		const vat = packs * 400 + shipping / 6;
+		stripe.mockResolvedValueOnce(Response.json(ukSession(packs, shipping)));
+		const res = await worker.fetch(makeRequest("UK/" + packs), bindings());
+		expect(await res.json()).toEqual({ url: checkout });
+		const body = stripe.mock.lastCall?.[1]?.body;
+		if (typeof body !== "string") {
+			throw new Error("Missing UK session");
+		}
+		const form = new URLSearchParams(body);
+		expect(form.get("shipping_address_collection[allowed_countries][0]")).toBe("GB");
+		expect(form.has("shipping_address_collection[allowed_countries][1]")).toBe(false);
+		expect(form.get("automatic_tax[enabled]")).toBe("false");
+		expect(form.get("adaptive_pricing[enabled]")).toBe("false");
+		expect(form.get("line_items[0][price_data][unit_amount]")).toBe("2400");
+		expect(form.get("line_items[0][quantity]")).toBe(String(packs));
+		expect(form.get("line_items[0][price_data][currency]")).toBe("gbp");
+		expect(form.get("line_items[0][price_data][tax_behavior]")).toBe("inclusive");
+		expect(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]")).toBe(
+			String(shipping),
+		);
+		expect(form.get("shipping_options[0][shipping_rate_data][tax_behavior]")).toBe("inclusive");
+		expect(form.get("custom_text[submit][message]")).toContain(
+			`£${(vat / 100).toFixed(2)} UK VAT (20%)`,
+		);
+		expect(body).not.toMatch(/shr_|price_1|tax_rates|adjustable_quantity/);
+		for (const prefix of ["metadata", "payment_intent_data[metadata]"]) {
+			expect(form.get(prefix + "[uk_vat_percent]")).toBe("20");
+			expect(form.get(prefix + "[cards_net_pence]")).toBe(String(packs * 2000));
+			expect(form.get(prefix + "[delivery_net_pence]")).toBe(String(shipping - shipping / 6));
+			expect(form.get(prefix + "[cards_vat_pence]")).toBe(String(packs * 400));
+			expect(form.get(prefix + "[delivery_vat_pence]")).toBe(String(shipping / 6));
+			expect(form.get(prefix + "[total_vat_pence]")).toBe(String(vat));
+		}
+	}
+});
+
+it("blocks pre-VAT UK amounts and double taxation, including in test mode", async () => {
+	const stripe = vi.spyOn(globalThis, "fetch");
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	const good = ukSession(1, 600, false);
+	for (const session of [
+		{ ...good, amount_subtotal: 2000 },
+		ukSession(1, 500, false),
+		{ ...good, automatic_tax: { enabled: true } },
+	]) {
+		stripe.mockResolvedValueOnce(Response.json(session));
+		expect((await worker.fetch(makeRequest("UK/1"), bindings("test"))).status).toBe(502);
+	}
+	stripe.mockResolvedValueOnce(Response.json(good));
+	expect((await worker.fetch(makeRequest("UK/1"), bindings("test"))).status).toBe(200);
 });
 
 it("rejects invalid requests, rate limits and missing credentials before calling Stripe", async () => {
@@ -167,7 +231,7 @@ it("withholds the URL on mismatched rates, totals, untrusted redirects and Strip
 		currency: "gbp",
 		amount_subtotal: 2000,
 		shipping_options: [
-			{ shipping_rate: catalog.regions.UK[0].shippingRateId, shipping_amount: 500 },
+			{ shipping_rate: catalog.regions.Europe[0].shippingRateId, shipping_amount: 1150 },
 		],
 		url: checkout,
 	};
@@ -175,14 +239,14 @@ it("withholds the URL on mismatched rates, totals, untrusted redirects and Strip
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	for (const change of [
 		{ shipping_options: [] },
-		{ shipping_options: [{ shipping_rate: "other", shipping_amount: 500 }] },
+		{ shipping_options: [{ shipping_rate: "other", shipping_amount: 1150 }] },
 		{ amount_subtotal: 1 },
 		{ currency: "eur" },
 		{ livemode: false },
 		{ url: "https://example.com/" },
 	]) {
 		stripe.mockResolvedValueOnce(Response.json({ ...good, ...change }));
-		expect((await worker.fetch(makeRequest("UK/1"), bindings())).status).toBe(502);
+		expect((await worker.fetch(makeRequest("Europe/1"), bindings())).status).toBe(502);
 	}
 	stripe.mockResolvedValueOnce(new Response("internal details", { status: 400 }));
 	const response = await worker.fetch(makeRequest("UK/1"), bindings());

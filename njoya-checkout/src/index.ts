@@ -1,9 +1,9 @@
 import rates from "../../njoya-studio/docs/52-plus-2-shipping-rates.json";
+import type { Region } from "../../njoya-studio/lib/52-plus-2-pricing.ts";
+import { quoteOrder, ukVatPercent } from "../../njoya-studio/lib/52-plus-2-pricing.ts";
 
 const origin = "https://njoyastudios.com";
 const price = "price_1Uo2foCGG1l29FkqQARUKi0x";
-const unitAmount = 2000;
-type Region = keyof typeof rates.regions;
 
 // Keep Europe aligned with the existing Stripe payment link. The browser's
 // time zone is only a suggestion; Stripe must enforce the shipping address.
@@ -38,17 +38,14 @@ function orderFrom(url: URL) {
 	if (!match || url.search || !isRegion(match[1])) {
 		return;
 	}
-	const region = match[1];
-	const quantity = Number(match[2]);
-	const rate = rates.regions[region].find((r) => r.minPacks <= quantity && quantity <= r.maxPacks);
-	if (rate) {
-		return { region, quantity, rate };
-	}
+	return quoteOrder(match[1], Number(match[2]));
 }
 
 type Order = NonNullable<ReturnType<typeof orderFrom>>;
 
-function parameters({ region, quantity, rate }: Order, live: boolean) {
+function parameters(order: Order, live: boolean) {
+	const { region, quantity, unitAmount, shippingRateId, shippingAmount } = order;
+	const uk = region === "UK";
 	const form = new URLSearchParams({
 		mode: "payment",
 		success_url: origin + "/products/?checkout=returned",
@@ -56,26 +53,55 @@ function parameters({ region, quantity, rate }: Order, live: boolean) {
 		"line_items[0][quantity]": String(quantity),
 		"phone_number_collection[enabled]": "true",
 		"name_collection[individual][enabled]": "true",
-		"adaptive_pricing[enabled]": "true",
+		"adaptive_pricing[enabled]": String(!uk),
 		"metadata[shipping_region]": region,
 		"metadata[packs]": String(quantity),
 	});
 	countries[region].forEach((country, i) =>
 		form.set(`shipping_address_collection[allowed_countries][${i}]`, country),
 	);
-	// A sandbox cannot reference live Stripe objects. Use equivalent test amounts.
-	if (live) {
+	// Existing UK Stripe IDs charge net prices. Supply gross amounts inline
+	// for the UK, and use inline amounts in test mode for every destination.
+	if (live && shippingRateId) {
 		form.set("line_items[0][price]", price);
-		form.set("shipping_options[0][shipping_rate]", rate.shippingRateId);
+		form.set("shipping_options[0][shipping_rate]", shippingRateId);
 	} else {
 		form.set("line_items[0][price_data][currency]", rates.currency);
 		form.set("line_items[0][price_data][unit_amount]", String(unitAmount));
 		form.set("line_items[0][price_data][product_data][name]", "52+2 PLAYING CARDS");
 		const prefix = "shipping_options[0][shipping_rate_data]";
-		form.set(prefix + "[display_name]", region + " shipping (test)");
+		form.set(
+			prefix + "[display_name]",
+			uk ? "UK delivery (incl. VAT)" : region + " shipping (test)",
+		);
 		form.set(prefix + "[type]", "fixed_amount");
 		form.set(prefix + "[fixed_amount][currency]", rates.currency);
-		form.set(prefix + "[fixed_amount][amount]", String(rate.amountPence));
+		form.set(prefix + "[fixed_amount][amount]", String(shippingAmount));
+	}
+	if (uk) {
+		const vat = order.cardsVat + order.shippingVat;
+		form.set("automatic_tax[enabled]", "false");
+		form.set("line_items[0][price_data][tax_behavior]", "inclusive");
+		form.set("shipping_options[0][shipping_rate_data][tax_behavior]", "inclusive");
+		form.set(
+			"custom_text[submit][message]",
+			`Includes £${(vat / 100).toFixed(2)} UK VAT (${ukVatPercent}%) on cards and delivery.`,
+		);
+		// A Checkout Session's metadata does not propagate to its payment.
+		const accounting = {
+			shipping_region: region,
+			packs: quantity,
+			uk_vat_percent: ukVatPercent,
+			cards_net_pence: unitAmount * quantity - order.cardsVat,
+			delivery_net_pence: shippingAmount - order.shippingVat,
+			cards_vat_pence: order.cardsVat,
+			delivery_vat_pence: order.shippingVat,
+			total_vat_pence: vat,
+		};
+		for (const [field, value] of Object.entries(accounting)) {
+			form.set(`metadata[${field}]`, String(value));
+			form.set(`payment_intent_data[metadata][${field}]`, String(value));
+		}
 	}
 	return form;
 }
@@ -84,19 +110,21 @@ type Session = {
 	livemode: boolean;
 	currency: string;
 	amount_subtotal: number;
+	automatic_tax?: { enabled: boolean };
 	shipping_options: Array<{ shipping_rate: string; shipping_amount: number }>;
 	url: string;
 };
 
-function matches(session: Session, { quantity, rate }: Order, live: boolean) {
+function matches(session: Session, order: Order, live: boolean) {
 	const shipping = session.shipping_options?.[0];
 	return (
 		session.livemode === live &&
 		session.currency === rates.currency &&
-		session.amount_subtotal === quantity * unitAmount &&
+		session.amount_subtotal === order.quantity * order.unitAmount &&
 		session.shipping_options?.length === 1 &&
-		shipping?.shipping_amount === rate.amountPence &&
-		(!live || shipping.shipping_rate === rate.shippingRateId) &&
+		shipping?.shipping_amount === order.shippingAmount &&
+		(!live || !order.shippingRateId || shipping.shipping_rate === order.shippingRateId) &&
+		(order.region !== "UK" || session.automatic_tax?.enabled === false) &&
 		typeof session.url === "string" &&
 		session.url.startsWith("https://checkout.stripe.com/")
 	);

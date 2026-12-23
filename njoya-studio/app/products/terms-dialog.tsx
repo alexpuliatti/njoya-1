@@ -43,10 +43,11 @@ export default function TermsDialog({
           </p>
           <h3>2. Customs, Duties, and Taxes</h3>
           <p>
-            Listed prices do not include import duties, taxes, or customs
-            clearance fees. Any additional charges incurred upon the arrival of
-            the item in the destination country are the sole responsibility of
-            the buyer.
+            UK prices include 20% VAT on the cards and delivery. For orders
+            outside the UK, listed prices do not include import duties, taxes,
+            or customs clearance fees. Any additional charges incurred upon the
+            arrival of the item in the destination country are the sole
+            responsibility of the buyer.
           </p>
           <h3>3. Shipping &amp; Bank Holidays</h3>
           <p>

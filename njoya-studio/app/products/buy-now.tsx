@@ -186,7 +186,15 @@ const automaticShipping = process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true";
 type PreviewRates =
   (typeof import("../../docs/52-plus-2-shipping-rates.json"))["regions"];
 
-export default function BuyNow() {
+function pounds(pence: number) {
+  return `£${(pence / 100).toFixed(2).replace(/\.00$/, "")}`;
+}
+
+export default function BuyNow({
+  ukPrices,
+}: {
+  ukPrices: { unitAmount: number; shippingAmount: number; total: number }[];
+}) {
   const [region, setRegion] = useState("");
   const [open, setOpen] = useState(false);
   const [terms, setTerms] = useState<"keyboard" | "pointer" | null>(null);
@@ -200,6 +208,9 @@ export default function BuyNow() {
   const attempt = useRef<string>();
   const pending = useRef<AbortController>();
   const destination = checkoutFor(region);
+  const uk = region === "UK" ? ukPrices[packs - 1] : undefined;
+  // The legacy UK Payment Link still has the pre-VAT amounts.
+  const useCheckout = automaticShipping || region === "UK";
 
   useEffect(() => {
     // Detect only after hydration. Never replace a buyer's own selection.
@@ -286,12 +297,17 @@ export default function BuyNow() {
           setRegion(name);
         }}
       />
-      {automaticShipping ? (
+      {useCheckout ? (
         <>
           <label className={styles.shipping}>
             <span>Quantity</span>
             <span>{packs}</span>
             <ChevronDown aria-hidden="true" size={16} strokeWidth={1.6} />
+            {uk && (
+              <small className={styles.priceNote}>
+                {pounds(uk.unitAmount)} each incl. VAT
+              </small>
+            )}
             <select
               aria-label="Quantity of packs"
               value={packs}
@@ -317,15 +333,27 @@ export default function BuyNow() {
               if (open && event.button === 0) event.preventDefault();
             }}
           >
-            {busy ? "Opening checkout…" : caption}
+            {busy ? (
+              "Opening checkout…"
+            ) : uk ? (
+              <>
+                <span>Buy now</span>
+                <span className={styles.total}>{pounds(uk.total)}</span>
+                <small className={styles.priceNote}>
+                  Incl. {pounds(uk.shippingAmount)} delivery
+                </small>
+              </>
+            ) : (
+              caption
+            )}
           </button>
           {process.env.NODE_ENV === "development" && preview && (
             <p className={styles.shippingNote} role="status">
               Local preview
               <br />
-              Shipping £{(preview.amountPence / 100).toFixed(2)}
+              Shipping {pounds(uk?.shippingAmount ?? preview.amountPence)}
               <br />
-              Total £{(packs * 20 + preview.amountPence / 100).toFixed(2)}
+              Total {pounds(uk?.total ?? packs * 2000 + preview.amountPence)}
             </p>
           )}
           {error && (
@@ -358,7 +386,7 @@ export default function BuyNow() {
           {caption}
         </button>
       )}
-      {!automaticShipping && (
+      {!useCheckout && (
         <p className={styles.shippingNote} id="pack-shipping-note">
           Buying more than one pack? At checkout, increase the quantity, then
           select the matching shipping method.

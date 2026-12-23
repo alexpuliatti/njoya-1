@@ -2,11 +2,27 @@
 
 The static site sends a destination, a pack count from 1 to 15 and a random
 request ID to `https://njoya-checkout.njoyastudios.workers.dev`. The Worker
-chooses the £20 Stripe Price and one matching shipping rate from
+uses the £20 base price and one delivery tier from
 [`52-plus-2-shipping-rates.json`](../njoya-studio/docs/52-plus-2-shipping-rates.json).
 Stripe collects the shipping address, accepts only the selected destination's
 countries and keeps the quantity fixed. Check payment status in Stripe before
 fulfilling an order. The return URL alone cannot confirm payment.
+
+## UK pricing
+
+The site and Worker share [the pricing calculation](../njoya-studio/lib/52-plus-2-pricing.ts).
+UK catalogue amounts are net. The Worker adds 20% VAT to each £20 pack and
+to one shipment. The buyer pays £24 per pack, plus £6, £6.60, £7.80, £9.60
+or £13.20 delivery depending on quantity. UK Checkout uses inline GBP
+amounts. The original UK Price, shipping rate IDs and Payment Link would
+charge the old net amounts. International orders keep the existing IDs.
+
+Stripe Tax is off. The UK Checkout payment message shows the included VAT.
+For reconciliation, use the successful payment's metadata fields
+`cards_net_pence`, `delivery_net_pence`, `cards_vat_pence`,
+`delivery_vat_pence`, `total_vat_pence` and `uk_vat_percent`.
+These fields describe the original charge. Account for refunds separately.
+Stripe's automatic tax reports do not capture this manual breakdown.
 
 ## Configuration
 
@@ -16,13 +32,14 @@ fulfilling an order. The return URL alone cannot confirm payment.
   logs. A missing or invalid key disables checkout.
 - The [Pages workflow](../.github/workflows/pages.yml) sets
   `NEXT_PUBLIC_AUTOMATIC_SHIPPING=true` for the site build. Remove that flag
-  and rebuild to restore the five Stripe Payment Links and manual shipping
-  notice. The Worker accepts browser requests from `https://njoyastudios.com`
+  and rebuild to restore manual links for non-UK destinations only. UK orders
+  always use the Worker. It accepts browser requests from `https://njoyastudios.com`
   only. Run `NEXT_PUBLIC_AUTOMATIC_SHIPPING=true npm run dev` in
   `njoya-studio/` to preview shipping totals locally without calling Stripe.
-- The site and Worker deploy separately. After a rate change, verify the Stripe
-  ID and pence amount, update the catalog and the Worker tests, then deploy the
-  Worker. The existing Japan 1–2 pack Royal Mail rate covers both quantities.
+- The site and Worker deploy separately. After a rate change, verify the pence
+  amount and any relevant Stripe ID, update the catalog and tests, then
+  deploy the Worker and rebuild the site. The existing Japan 1–2 pack Royal
+  Mail rate covers both quantities.
 
 ## Checks
 

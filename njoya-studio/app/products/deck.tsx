@@ -6,7 +6,6 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import BuyNow from "./buy-now";
 import { createCardWheel } from "./card-wheel.mjs";
 import styles from "./deck.module.css";
 
@@ -178,7 +177,13 @@ function scrollDistance() {
   return root.scrollHeight - root.clientHeight;
 }
 
-export default function Deck({ deck }: { deck: DeckContent }) {
+export default function Deck({
+  deck,
+  checkout,
+}: {
+  deck: DeckContent;
+  checkout: React.ReactNode;
+}) {
   const story = useRef<HTMLElement>(null);
   const sequence = useRef<HTMLVideoElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -393,7 +398,7 @@ export default function Deck({ deck }: { deck: DeckContent }) {
             />
           )}
         </div>
-        <BuyNow />
+        {checkout}
         <div className={styles.guide} data-spread={spread}>
           {spread && (
             <p>
