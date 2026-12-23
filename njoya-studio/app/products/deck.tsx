@@ -151,10 +151,6 @@ function CardViewer({
             {cards[index].name}
             <span>
               0{index + 1} / 0{cards.length}
-              <span aria-hidden="true" className={styles.hint}>
-                <span>Scroll</span>
-                <span>Swipe</span> to browse
-              </span>
             </span>
           </p>
           <StudioIconButton
@@ -400,11 +396,7 @@ export default function Deck({
         </div>
         {checkout}
         <div className={styles.guide} data-spread={spread}>
-          {spread && (
-            <p>
-              {hovered === null ? "Choose a card" : deck.cards[hovered].name}
-            </p>
-          )}
+          {spread && hovered !== null && <p>{deck.cards[hovered].name}</p>}
           <div className={styles.browse}>
             {!still && (
               <button
@@ -413,7 +405,7 @@ export default function Deck({
                 onClick={togglePack}
               >
                 <ArrowDown aria-hidden="true" size={15} />
-                <span aria-hidden={spread}>Scroll to open</span>
+                <span aria-hidden={spread}>Open pack</span>
                 <span aria-hidden={!spread}>Close pack</span>
               </button>
             )}

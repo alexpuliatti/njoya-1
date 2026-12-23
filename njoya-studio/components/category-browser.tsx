@@ -40,23 +40,20 @@ export default function CategoryBrowser({
         {children}
       </div>
       <div className="category-browser-footer">
-        <p className="browse-hint">Scroll to explore</p>
-        <div>
-          <StudioIconButton
-            label="Previous category"
-            variant="outline"
-            onClick={() => browse(-1)}
-          >
-            <ArrowLeft size={19} />
-          </StudioIconButton>
-          <StudioIconButton
-            label="Next category"
-            variant="outline"
-            onClick={() => browse(1)}
-          >
-            <ArrowRight size={19} />
-          </StudioIconButton>
-        </div>
+        <StudioIconButton
+          label="Previous category"
+          variant="outline"
+          onClick={() => browse(-1)}
+        >
+          <ArrowLeft size={19} />
+        </StudioIconButton>
+        <StudioIconButton
+          label="Next category"
+          variant="outline"
+          onClick={() => browse(1)}
+        >
+          <ArrowRight size={19} />
+        </StudioIconButton>
       </div>
     </section>
   );

@@ -537,14 +537,6 @@ html[data-njoya-intro="skip"] .intro-overlay {
   flex-shrink: 0;
   transition: transform 180ms var(--studio-ease);
 }
-.browse-hint {
-  text-align: right;
-  margin-top: 25px;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--studio-muted);
-}
 .listing-heading {
   display: flex;
   justify-content: space-between;
@@ -1416,15 +1408,9 @@ html[data-njoya-intro="skip"] .intro-overlay {
 .category-browser-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 25px;
+  justify-content: flex-end;
+  gap: 8px;
   padding-top: 16px;
-}
-.category-browser-footer .browse-hint {
-  margin: 0;
-}
-.category-browser-footer > div {
-  display: flex;
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .category-card {

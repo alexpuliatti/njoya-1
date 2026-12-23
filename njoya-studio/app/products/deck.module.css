@@ -905,25 +905,6 @@ dialog.lightbox::backdrop {
   margin-top: 4px;
 }
 
-.hint::before {
-  content: "·";
-  margin: 0 7px;
-}
-
-.hint span:last-child {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .hint span:first-child {
-    display: none;
-  }
-
-  .hint span:last-child {
-    display: inline;
-  }
-}
-
 @media (max-width: 767px) {
   :global(html):has(.story) {
     --deck-credit-bottom: max(12px, env(safe-area-inset-bottom));

@@ -132,9 +132,6 @@
   line-height: 1.8;
   text-wrap: pretty;
 }
-.category-browser-footer > div {
-  gap: 8px;
-}
 .surface-light {
   position: absolute;
   top: 0;
