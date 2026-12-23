@@ -8,6 +8,8 @@ import {
   createCheckout,
   destinations,
   deviceRegion,
+  fetchStock,
+  StockChanged,
   regionForZone,
 } from "../app/products/checkout.mjs";
 import { deckSchema } from "../lib/content/schema.mjs";
@@ -57,6 +59,37 @@ test("52+2 submits the region and pack count and accepts only Stripe Checkout UR
   await assert.rejects(createCheckout("Europe", 3, id), /Checkout unavailable/);
 });
 
+test("52+2 reads fresh stock and rejects contradictory or stale checkout data", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ available: 12, soldOut: false }),
+  );
+  assert.deepEqual(await fetchStock(), { available: 12, soldOut: false });
+  const [url, options] = request.mock.calls[0].arguments;
+  assert.equal(url, "https://njoya-checkout.njoyastudios.workers.dev/stock");
+  assert.equal(options.cache, "no-store");
+  for (const available of [14, -1, 0.1, "1", null]) {
+    request.mock.mockImplementation(async () =>
+      Response.json({ available, soldOut: false }),
+    );
+    await assert.rejects(fetchStock(), /Invalid stock/);
+  }
+  request.mock.mockImplementation(async () =>
+    Response.json({ available: 1, soldOut: true }),
+  );
+  await assert.rejects(fetchStock(), /Invalid stock/);
+  for (const soldOut of [true, false]) {
+    const stock = { available: 0, soldOut };
+    request.mock.mockImplementation(async () =>
+      Response.json(stock, { status: 409 }),
+    );
+    await assert.rejects(createCheckout("UK", 1, "id"), (error) => {
+      assert.ok(error instanceof StockChanged);
+      assert.deepEqual(error.stock, stock);
+      return true;
+    });
+  }
+});
+
 test("52+2 leaves checkout unset for unknown and nearby unsupported zones", () => {
   for (const zone of [
     "",
@@ -81,21 +114,21 @@ test("52+2 leaves checkout unset for unknown and nearby unsupported zones", () =
   }
 });
 
-test("52+2 maps all five device regions and manual choices to the supplied links", () => {
+test("52+2 maps all five device regions and manual choices to inventory-controlled checkout", () => {
   const examples = [
-    ["Europe/London", "UK", "fZu3cubD99HR2Y79JI0VO00"],
-    ["Europe/Rome", "Europe", "dRm3cu36D7zJcyH3lk0VO01"],
-    ["America/New_York", "USA", "cNi28q4aH07h56f1dc0VO02"],
-    ["Asia/Shanghai", "China", "eVq28q7mT9HRbuDdZY0VO03"],
-    ["Asia/Tokyo", "Japan", "4gM5kC0Yv5rBaqzbRQ0VO04"],
+    ["Europe/London", "UK"],
+    ["Europe/Rome", "Europe"],
+    ["America/New_York", "USA"],
+    ["Asia/Shanghai", "China"],
+    ["Asia/Tokyo", "Japan"],
   ];
 
   assert.equal(destinations.length, examples.length);
   const previous = process.env.TZ;
   try {
-    for (const [zone, name, id] of examples) {
+    for (const [zone, name] of examples) {
       process.env.TZ = zone;
-      const expected = { name, href: `https://buy.stripe.com/${id}` };
+      const expected = { name };
 
       assert.deepEqual(checkoutFor(deviceRegion()), expected, zone);
       assert.deepEqual(checkoutFor(name), expected, name);

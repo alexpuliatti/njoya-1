@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { maxPacksPerOrder } from "../lib/52-plus-2-limits.mjs";
 import { assertExportMedia } from "./export-media.mjs";
 import { matchesSearch } from "../lib/content/search.mjs";
 import { shootCategories, shootSettingSchema } from "../lib/content/shoot-settings.mjs";
@@ -104,20 +103,9 @@ assert.match(
   /<button\b[^>]*aria-haspopup="dialog"[^>]*>Terms and Conditions<\/button>/,
   "Missing purchase terms on the 52+2 page",
 );
-if (process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true") {
-  const choices = product.match(
-    /<select\b[^>]*aria-label="Quantity of packs"[^>]*>(.*?)<\/select>/s,
-  )?.[1];
-  assert.ok(
-    choices && !product.includes("pack-shipping-note"),
-    "Expected the 52+2 quantity selector without the manual shipping notice",
-  );
-  assert.deepEqual(
-    Array.from(choices.matchAll(/<option\b[^>]*value="(\d+)"/g), (m) => Number(m[1])),
-    Array.from({ length: maxPacksPerOrder }, (_, i) => i + 1),
-    "52+2 quantity choices must match the checkout limit",
-  );
-}
+assert.match(product, /<select\b[^>]*aria-label="Quantity of packs"[^>]*disabled/, "Stock must load before quantities are offered");
+assert.match(product, /Checking stock…/, "Expected an initial stock check");
+assert.doesNotMatch(product, /buy\.stripe\.com|pack-shipping-note/, "Manual links bypass stock control");
 for (const [url, destination] of Object.entries(aliases)) {
   const html = await fs.readFile(pagePath(url), "utf8");
   assert.ok(

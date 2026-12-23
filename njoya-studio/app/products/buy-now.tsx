@@ -11,6 +11,8 @@ import {
   createCheckout,
   destinations,
   deviceRegion,
+  fetchStock,
+  StockChanged,
 } from "./checkout.mjs";
 import styles from "./deck.module.css";
 import TermsDialog from "./terms-dialog";
@@ -181,7 +183,7 @@ function ShippingPicker({
   );
 }
 
-const automaticShipping = process.env.NEXT_PUBLIC_AUTOMATIC_SHIPPING === "true";
+type Stock = { available: number; soldOut: boolean };
 
 type PreviewRates =
   (typeof import("../../docs/52-plus-2-shipping-rates.json"))["regions"];
@@ -199,6 +201,12 @@ export default function BuyNow({
   const [open, setOpen] = useState(false);
   const [terms, setTerms] = useState<"keyboard" | "pointer" | null>(null);
   const [packs, setPacks] = useState(1);
+  const [stock, setStock] = useState<Stock | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const available = stock?.available ?? 0;
+  const needsChoice = available > 0 && (packs > available || !packs);
+  const canBuy = available > 0 && !needsChoice && !offline;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [previewRates, setPreviewRates] = useState<PreviewRates>();
@@ -208,9 +216,62 @@ export default function BuyNow({
   const attempt = useRef<string>();
   const pending = useRef<AbortController>();
   const destination = checkoutFor(region);
-  const uk = region === "UK" ? ukPrices[packs - 1] : undefined;
-  // The legacy UK Payment Link still has the pre-VAT amounts.
-  const useCheckout = automaticShipping || region === "UK";
+  const uk = region === "UK" && canBuy ? ukPrices[packs - 1] : undefined;
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "development") {
+      setStock({ available: ukPrices.length, soldOut: false });
+
+      return;
+    }
+    if (busy) return;
+
+    let current: AbortController | undefined;
+
+    async function update() {
+      if (document.hidden || current) return;
+      const request = new AbortController();
+
+      current = request;
+      const timeout = window.setTimeout(() => request.abort(), 8000);
+
+      try {
+        const next = await fetchStock(request.signal);
+
+        if (current === request) {
+          setStock(next);
+          setOffline(false);
+        }
+      } catch {
+        if (current === request) setOffline(true);
+      } finally {
+        window.clearTimeout(timeout);
+        current = undefined;
+      }
+    }
+    void update();
+    const timer = window.setInterval(update, 15_000);
+
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("pageshow", update);
+
+    return () => {
+      current?.abort();
+      current = undefined;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("pageshow", update);
+    };
+  }, [busy, refresh, ukPrices.length]);
+
+  useEffect(() => {
+    if (stock && packs > stock.available) {
+      // Never silently switch a customer's order to a smaller quantity.
+      attempt.current = undefined;
+      setPacks(0);
+      setPreviewRates(undefined);
+    }
+  }, [stock, packs]);
 
   useEffect(() => {
     // Detect only after hydration. Never replace a buyer's own selection.
@@ -239,7 +300,14 @@ export default function BuyNow({
   }
 
   async function goToCheckout() {
-    if (!destination || pending.current) return;
+    if (offline) {
+      setOffline(false);
+      setStock(null);
+      setRefresh((i) => i + 1);
+
+      return;
+    }
+    if (!destination || !canBuy || pending.current) return;
     setOpen(false);
     setError(false);
     setBusy(true);
@@ -271,8 +339,14 @@ export default function BuyNow({
       if (pending.current !== request) return;
       window.location.assign(url);
       resetOrder();
-    } catch {
-      if (pending.current === request) setError(true);
+    } catch (reason) {
+      if (pending.current !== request) return;
+      if (reason instanceof StockChanged) {
+        resetOrder();
+        setStock(reason.stock);
+      } else {
+        setError(true);
+      }
     } finally {
       window.clearTimeout(timeout);
       pending.current = undefined;
@@ -297,99 +371,93 @@ export default function BuyNow({
           setRegion(name);
         }}
       />
-      {useCheckout ? (
-        <>
-          <label className={styles.shipping}>
-            <span>Quantity</span>
-            <span>{packs}</span>
-            <ChevronDown aria-hidden="true" size={16} strokeWidth={1.6} />
-            {uk && (
-              <small className={styles.priceNote}>
-                {pounds(uk.unitAmount)} each incl. VAT
-              </small>
-            )}
-            <select
-              aria-label="Quantity of packs"
-              value={packs}
-              onChange={(event) => {
-                resetOrder();
-                setPacks(Number(event.target.value));
-              }}
-            >
-              {ukPrices.map((_, i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            aria-busy={busy}
-            className={styles.buy}
-            disabled={!destination || busy}
-            type="button"
-            onClick={goToCheckout}
-            onMouseDown={(event) => {
-              if (open && event.button === 0) event.preventDefault();
-            }}
-          >
-            {busy ? (
-              "Opening checkout…"
-            ) : uk ? (
-              <>
-                <span>Buy now</span>
-                <span className={styles.total}>{pounds(uk.total)}</span>
-                <small className={styles.priceNote}>
-                  Incl. {pounds(uk.shippingAmount)} delivery
-                </small>
-              </>
-            ) : (
-              caption
-            )}
-          </button>
-          {process.env.NODE_ENV === "development" && preview && (
-            <p className={styles.shippingNote} role="status">
-              Local preview
-              <br />
-              Shipping {pounds(uk?.shippingAmount ?? preview.amountPence)}
-              <br />
-              Total {pounds(uk?.total ?? packs * 2000 + preview.amountPence)}
-            </p>
-          )}
-          {error && (
-            <p className={styles.shippingNote} role="alert">
-              Couldn’t open checkout. Please try again.
-            </p>
-          )}
-        </>
-      ) : destination ? (
-        <a
-          aria-describedby="pack-shipping-note"
-          aria-label={`Buy now, ship to ${destination.name}`}
-          className={styles.buy}
-          href={destination.href}
-          onClick={() => setOpen(false)}
-          onMouseDown={(event) => {
-            // Blurring the picker on press would move the link before release.
-            if (open && event.button === 0) event.preventDefault();
+      <label className={styles.shipping}>
+        <span>Quantity</span>
+        <span>{canBuy ? packs : needsChoice ? "Choose" : "–"}</span>
+        {available > 0 && !offline && (
+          <ChevronDown aria-hidden="true" size={16} strokeWidth={1.6} />
+        )}
+        {uk && (
+          <small className={styles.priceNote}>
+            {pounds(uk.unitAmount)} each incl. VAT
+          </small>
+        )}
+        <select
+          aria-label="Quantity of packs"
+          disabled={!available || offline}
+          value={canBuy ? packs : ""}
+          onChange={(event) => {
+            resetOrder();
+            setPacks(Number(event.target.value));
           }}
         >
-          {caption}
-        </a>
-      ) : (
-        <button
-          disabled
-          aria-describedby="pack-shipping-note"
-          className={styles.buy}
-          type="button"
-        >
-          {caption}
-        </button>
+          {!canBuy && (
+            <option disabled value="">
+              Choose quantity
+            </option>
+          )}
+          {ukPrices.slice(0, available).map((_, i) => (
+            <option key={i + 1} value={i + 1}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        aria-busy={busy}
+        aria-live="polite"
+        className={styles.buy}
+        data-stock-notice={
+          stock && (!available || needsChoice) ? true : undefined
+        }
+        disabled={busy || (!offline && (!destination || !canBuy))}
+        type="button"
+        onClick={goToCheckout}
+        onMouseDown={(event) => {
+          if (open && event.button === 0) event.preventDefault();
+        }}
+      >
+        {busy ? (
+          "Opening checkout…"
+        ) : offline ? (
+          "Retry stock check"
+        ) : !stock ? (
+          "Checking stock…"
+        ) : stock.soldOut ? (
+          "Sold out"
+        ) : !available ? (
+          "All packs reserved"
+        ) : needsChoice ? (
+          <>
+            <span>Choose quantity</span>
+            <small className={styles.priceNote}>
+              {available} {available === 1 ? "pack" : "packs"} available
+            </small>
+          </>
+        ) : uk ? (
+          <>
+            <span>Buy now</span>
+            <span className={styles.total}>{pounds(uk.total)}</span>
+            <small className={styles.priceNote}>
+              Incl. {pounds(uk.shippingAmount)} delivery
+            </small>
+          </>
+        ) : (
+          caption
+        )}
+      </button>
+      {process.env.NODE_ENV === "development" && preview && (
+        <p className={styles.shippingNote} role="status">
+          Local preview
+          <br />
+          Shipping {pounds(uk?.shippingAmount ?? preview.amountPence)}
+          <br />
+          Total {pounds(uk?.total ?? packs * 2000 + preview.amountPence)}
+        </p>
       )}
-      {!useCheckout && (
-        <p className={styles.shippingNote} id="pack-shipping-note">
-          Buying more than one pack? At checkout, increase the quantity, then
-          select the matching shipping method.
+      {error && canBuy && (
+        <p className={styles.shippingNote} role="alert">
+          Couldn’t open checkout. Please try again.
         </p>
       )}
       <button

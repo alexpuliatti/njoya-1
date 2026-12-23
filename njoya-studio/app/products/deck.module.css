@@ -461,6 +461,11 @@ button.buy:enabled {
   opacity: 0.65;
 }
 
+.buy:disabled[data-stock-notice] {
+  color: inherit;
+  opacity: 1;
+}
+
 .cardIcon rect {
   transform-origin: 12px 17px;
   transition: transform 180ms var(--studio-ease);

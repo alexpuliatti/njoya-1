@@ -8,10 +8,35 @@ Stripe collects the shipping address, accepts only the selected destination's
 countries and keeps the quantity fixed. Check payment status in Stripe before
 fulfilling an order. The return URL alone cannot confirm payment.
 
-The [per-order limit](../njoya-studio/lib/52-plus-2-limits.mjs) applies to all
-destinations. It is updated manually after sales. Deploy both the Worker and
-the site when it changes. Shipping tiers describe the carrier rates and can
-extend beyond the current limit.
+## Inventory
+
+The [per-order limit](../njoya-studio/lib/52-plus-2-limits.mjs) caps pricing
+and shipping calculations. For this edition the studio confirmed 13 packs
+left after two sales. The SQLite-backed `PackInventory` Durable Object shares
+that opening balance across all destinations. Keep the class and object name
+stable across deploys. The live and test objects have separate storage.
+
+- The site reads `GET /stock` on load, on return and every 15 seconds while
+  visible. It disables checkout if the stock check fails. The Worker checks
+  stock again and reserves the full quantity before contacting Stripe.
+  HTTP 409 returns the current availability so the buyer can select again.
+- Opening Stripe reserves the packs for about 30 minutes. Paid sessions keep
+  their allocation permanently. Only confirmed expirations and failed
+  delayed payments release published reservations. A pending payment keeps
+  its hold. The picker distinguishes temporary reservations from sold out.
+- At launch the Worker checks earlier site sessions and registers
+  `POST /stripe/webhook` for Checkout completion, expiry, delayed success and
+  delayed failure. It verifies the signature and matches the stored Stripe
+  session ID, so repeated events cannot double count. The signing secret stays
+  in the Durable Object. Keep database exports private. A Worker secret named
+  `STRIPE_WEBHOOK_SECRET` can override it for manual configuration or rotation.
+- While reservations are outstanding, an alarm checks Stripe every minute
+  as a fallback. For earlier site checkouts that predate automatic expiry,
+  it asks Stripe to expire open unpaid sessions older than 30 minutes only
+  after checking for an active payment. An API error leaves the hold intact.
+- Off-site sales, old standalone Payment Links and refunds do not automatically
+  adjust stock. Direct buyers to the product page. Check actual returned
+  stock before restocking. Never reset storage to clear a reservation.
 
 ## UK pricing
 
@@ -35,12 +60,15 @@ Stripe's automatic tax reports do not capture this manual breakdown.
   variables and secrets → Production**. Edit the existing **Secret** named
   `STRIPE_SECRET_KEY` and deploy. Keep this value out of Git, the site build and
   logs. A missing or invalid key disables checkout.
-- The [Pages workflow](../.github/workflows/pages.yml) sets
-  `NEXT_PUBLIC_AUTOMATIC_SHIPPING=true` for the site build. Remove that flag
-  and rebuild to restore manual links for non-UK destinations only. UK orders
-  always use the Worker. It accepts browser requests from `https://njoyastudios.com`
-  only. Run `NEXT_PUBLIC_AUTOMATIC_SHIPPING=true npm run dev` in
+- All regions use the Worker. It accepts storefront requests from
+  `https://njoyastudios.com` only. Run `npm run dev` in
   `njoya-studio/` to preview shipping totals locally without calling Stripe.
+- The production key needs Checkout Session read and write access. Webhook
+  creation also needs webhook write permission at setup. `GET /health`
+  reports webhook readiness and the outcome of the initial session check.
+  A restricted key can use a manually configured endpoint with the four
+  [Checkout events](src/stripe.ts) and signing secret. Do not use a live
+  Stripe secret in development or previews.
 - The site and Worker deploy separately. After a rate change, verify the pence
   amount and any relevant Stripe ID, update the catalog and tests, then
   deploy the Worker and rebuild the site. The existing Japan 1–2 pack Royal

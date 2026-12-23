@@ -1,3 +1,7 @@
+import { exports } from "cloudflare:workers";
+import type { PackInventory } from "./inventory.ts";
+import { stripe, webhookPath } from "./stripe.ts";
+export { PackInventory } from "./inventory.ts";
 import rates from "../../njoya-studio/docs/52-plus-2-shipping-rates.json";
 import type { Region } from "../../njoya-studio/lib/52-plus-2-pricing.ts";
 import { quoteOrder, ukVatPercent } from "../../njoya-studio/lib/52-plus-2-pricing.ts";
@@ -21,7 +25,7 @@ const countries: Record<Region, Array<string>> = {
 const headers = {
 	"Access-Control-Allow-Origin": origin,
 	"Access-Control-Allow-Headers": "Idempotency-Key",
-	"Access-Control-Allow-Methods": "POST",
+	"Access-Control-Allow-Methods": "GET, POST",
 	"Cache-Control": "no-store",
 };
 
@@ -107,6 +111,8 @@ function parameters(order: Order, live: boolean) {
 }
 
 type Session = {
+	id: string;
+	expires_at: number;
 	livemode: boolean;
 	currency: string;
 	amount_subtotal: number;
@@ -118,6 +124,7 @@ type Session = {
 function matches(session: Session, order: Order, live: boolean) {
 	const shipping = session.shipping_options?.[0];
 	return (
+		/^cs_(test|live)_[A-Za-z0-9]+$/.test(session.id) &&
 		session.livemode === live &&
 		session.currency === rates.currency &&
 		session.amount_subtotal === order.quantity * order.unitAmount &&
@@ -130,81 +137,119 @@ function matches(session: Session, order: Order, live: boolean) {
 	);
 }
 
-export default {
-	async fetch(request: Request, env: Env) {
-		const url = new URL(request.url);
-		if (url.pathname === "/health" && request.method === "GET") {
-			return Response.json(
-				{ service: "njoya-checkout" },
-				{ headers: { "Cache-Control": "no-store" } },
-			);
-		}
-		if (request.headers.get("Origin") !== origin) {
-			return fail(403);
-		}
-		const order = orderFrom(url);
-		if (!order) {
+type Inventory = Pick<
+	DurableObjectStub<PackInventory>,
+	"prepare" | "reserve" | "attach" | "notify" | "stock" | "status"
+>;
+
+export async function handle(request: Request, env: Env, inventory: Inventory) {
+	const url = new URL(request.url);
+	if (url.pathname === "/health" && request.method === "GET") {
+		return Response.json(
+			{ service: "njoya-checkout", ...(await inventory.status()) },
+			{ headers: { "Cache-Control": "no-store" } },
+		);
+	}
+	if (url.pathname === webhookPath && request.method === "POST") {
+		const signature = request.headers.get("Stripe-Signature");
+		if (!signature || Number(request.headers.get("Content-Length")) > 262_144) {
 			return fail(400);
 		}
-		if (request.method === "OPTIONS") {
-			return new Response(null, { headers, status: 204 });
-		}
-		if (request.method !== "POST") {
-			return fail(405);
-		}
-		const id = request.headers.get("Idempotency-Key");
-		if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)) {
+		const body = await request.text();
+		if (body.length > 262_144 || !(await inventory.notify(body, signature))) {
 			return fail(400);
 		}
-		const key = env.STRIPE_SECRET_KEY;
-		if (!key || !/^[rs]k_(test|live)_[A-Za-z0-9]+$/.test(key)) {
-			return fail(503);
-		}
-		const live = key.startsWith("rk_live_") || key.startsWith("sk_live_");
-		const limit = await env.CHECKOUT_LIMIT.limit({
-			key: request.headers.get("CF-Connecting-IP") ?? "unknown",
-		});
-		if (!limit.success) {
+		return new Response(null, { status: 204 });
+	}
+	if (request.headers.get("Origin") !== origin) {
+		return fail(403);
+	}
+	if (url.pathname === "/stock" && request.method === "GET") {
+		await inventory.prepare();
+		return Response.json(await inventory.stock(), { headers });
+	}
+	const order = orderFrom(url);
+	if (!order) {
+		return fail(400);
+	}
+	if (request.method === "OPTIONS") {
+		return new Response(null, { headers, status: 204 });
+	}
+	if (request.method !== "POST") {
+		return fail(405);
+	}
+	const id = request.headers.get("Idempotency-Key");
+	if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)) {
+		return fail(400);
+	}
+	const key = env.STRIPE_SECRET_KEY;
+	if (!key || !/^[rs]k_(test|live)_[A-Za-z0-9]+$/.test(key)) {
+		return fail(503);
+	}
+	const live = key.startsWith("rk_live_") || key.startsWith("sk_live_");
+	const limit = await env.CHECKOUT_LIMIT.limit({
+		key: request.headers.get("CF-Connecting-IP") ?? "unknown",
+	});
+	if (!limit.success) {
+		return fail(429);
+	}
+	await inventory.prepare();
+	const hold = await inventory.reserve(id, order.region, order.quantity);
+	if (!hold.ok) {
+		if (hold.busy) {
 			return fail(429);
 		}
-		try {
-			const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-				method: "POST",
-				redirect: "error",
-				signal: AbortSignal.timeout(10_000),
-				headers: {
-					Authorization: "Bearer " + key,
-					"Idempotency-Key": "njoya-52-" + id,
-					"Stripe-Version": "2026-09-30.endive",
-					"Content-Type": "application/x-www-form-urlencoded",
-				},
-				body: parameters(order, live).toString(),
+		return Response.json(await inventory.stock(), { status: 409, headers });
+	}
+	let attached = Boolean(hold.session);
+	try {
+		const form = parameters(order, live);
+		form.set("expires_at", String(hold.expires));
+		form.set("metadata[edition]", "52-plus-2");
+		const response = await stripe(key, "checkout/sessions", form, "njoya-52-" + id);
+		if (!response.ok) {
+			// Log only field names and error codes. Messages can include sensitive values.
+			const result = await response
+				.json<{ error?: { code?: string; param?: string; type?: string } }>()
+				.catch(() => null);
+			console.error({
+				status: response.status,
+				code: result?.error?.code,
+				param: result?.error?.param,
+				type: result?.error?.type,
+				stripeRequest: response.headers.get("request-id"),
 			});
-			if (!response.ok) {
-				// Log only field names and error codes. Messages can include sensitive values.
-				const result = await response
-					.json<{ error?: { code?: string; param?: string; type?: string } }>()
-					.catch(() => null);
-				console.error({
-					status: response.status,
-					code: result?.error?.code,
-					param: result?.error?.param,
-					type: result?.error?.type,
-					stripeRequest: response.headers.get("request-id"),
-				});
-				return fail(502);
-			}
-			const session = await response.json<Session>();
-			if (!matches(session, order, live)) {
-				console.error({
-					reason: "unexpected_checkout",
-					stripeRequest: response.headers.get("request-id"),
-				});
-				return fail(502);
-			}
-			return Response.json({ url: session.url }, { headers });
-		} catch {
 			return fail(502);
+		}
+		const session = await response.json<Session>();
+		if (!matches(session, order, live) || session.expires_at !== hold.expires) {
+			console.error({
+				reason: "unexpected_checkout",
+				stripeRequest: response.headers.get("request-id"),
+			});
+			return fail(502);
+		}
+		if (!(await inventory.attach(id, hold.expires, session.id))) {
+			return fail(503);
+		}
+		attached = true;
+		return Response.json({ url: session.url }, { headers });
+	} catch {
+		return fail(502);
+	} finally {
+		if (!attached) {
+			await inventory.attach(id, hold.expires, null);
+		}
+	}
+}
+
+export default {
+	async fetch(request: Request, env: Env): Promise<Response> {
+		const mode = env.STRIPE_SECRET_KEY?.includes("_live_") ? "live" : "test";
+		try {
+			return await handle(request, env, exports.PackInventory.getByName("52-plus-2-" + mode));
+		} catch {
+			return fail(503);
 		}
 	},
 } satisfies ExportedHandler<Env>;

@@ -1,12 +1,39 @@
 import { maxPacksPerOrder } from "../../lib/52-plus-2-limits.mjs";
 
-export const destinations = [
-  { name: "UK", href: "https://buy.stripe.com/fZu3cubD99HR2Y79JI0VO00" },
-  { name: "Europe", href: "https://buy.stripe.com/dRm3cu36D7zJcyH3lk0VO01" },
-  { name: "USA", href: "https://buy.stripe.com/cNi28q4aH07h56f1dc0VO02" },
-  { name: "China", href: "https://buy.stripe.com/eVq28q7mT9HRbuDdZY0VO03" },
-  { name: "Japan", href: "https://buy.stripe.com/4gM5kC0Yv5rBaqzbRQ0VO04" },
-];
+const service = "https://njoya-checkout.njoyastudios.workers.dev";
+export const destinations = ["UK", "Europe", "USA", "China", "Japan"].map(
+  (name) => ({ name }),
+);
+
+async function readStock(response) {
+  const { available, soldOut } = await response.json();
+  if (
+    !Number.isInteger(available) ||
+    available < 0 ||
+    available > maxPacksPerOrder ||
+    typeof soldOut !== "boolean" ||
+    (soldOut && available !== 0)
+  )
+    throw new Error("Invalid stock");
+  return { available, soldOut };
+}
+
+export async function fetchStock(signal) {
+  const response = await fetch(service + "/stock", {
+    signal,
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (!response.ok) throw new Error("Stock unavailable");
+  return readStock(response);
+}
+
+export class StockChanged extends Error {
+  constructor(stock) {
+    super("Stock changed");
+    this.stock = stock;
+  }
+}
 
 export function checkoutFor(region) {
   return destinations.find(({ name }) => name === region);
@@ -21,16 +48,15 @@ export async function createCheckout(region, packs, id, signal) {
   ) {
     throw new Error("Invalid order");
   }
-  const response = await fetch(
-    `https://njoya-checkout.njoyastudios.workers.dev/checkout/${region}/${packs}`,
-    {
-      method: "POST",
-      headers: { "Idempotency-Key": id },
-      redirect: "error",
-      signal,
-    },
-  );
+  const response = await fetch(`${service}/checkout/${region}/${packs}`, {
+    method: "POST",
+    headers: { "Idempotency-Key": id },
+    redirect: "error",
+    signal,
+  });
 
+  if (response.status === 409)
+    throw new StockChanged(await readStock(response));
   if (!response.ok) throw new Error("Checkout unavailable");
   const { url } = await response.json();
 

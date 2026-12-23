@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
@@ -8,6 +8,9 @@ export default defineConfig({
 		previewUrls: false,
 		compatibilityDate: "2026-12-23",
 		entrypoint,
+		exports: {
+			PackInventory: exports.durableObject({ storage: "sqlite" }),
+		},
 		observability: {
 			enabled: true,
 			logs: { enabled: true },

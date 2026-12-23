@@ -1,6 +1,6 @@
 import { exports } from "cloudflare:workers";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import worker from "../src/index.ts";
+import { handle } from "../src/index.ts";
 import catalog from "../../njoya-studio/docs/52-plus-2-shipping-rates.json";
 import { maxPacksPerOrder } from "../../njoya-studio/lib/52-plus-2-limits.mjs";
 
@@ -14,6 +14,24 @@ const bindings = (mode = "live", success = true) => ({
 	STRIPE_SECRET_KEY: mode ? "rk_" + mode + "_fake" : "",
 	CHECKOUT_LIMIT: { limit: () => Promise.resolve({ success }) },
 });
+
+// Isolate each pricing fixture from the sales made by the others.
+const worker = {
+	fetch: (request: Request, env: Env) =>
+		handle(request, env, exports.PackInventory.getByName(crypto.randomUUID())),
+};
+function reply<T extends { livemode: boolean }>(session: T) {
+	return (_: unknown, init?: RequestInit) => {
+		const form = new URLSearchParams(String(init?.body));
+		return Promise.resolve(
+			Response.json({
+				...session,
+				id: session.livemode ? "cs_live_example" : "cs_test_example",
+				expires_at: Number(form.get("expires_at")),
+			}),
+		);
+	};
+}
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -73,8 +91,8 @@ it("keeps all available international orders on their existing product and deliv
 			const rate = catalog.regions[region][tier];
 			const shipping = expected[region][tier][1];
 			ids.add(rate.shippingRateId);
-			stripe.mockResolvedValueOnce(
-				Response.json({
+			stripe.mockImplementationOnce(
+				reply({
 					livemode: true,
 					currency: "gbp",
 					amount_subtotal: packs * 2000,
@@ -130,7 +148,7 @@ it("includes 20% UK VAT on each pack and one delivery, and records the split on 
 	for (const [i, shipping] of deliveries.slice(0, maxPacksPerOrder).entries()) {
 		const packs = i + 1;
 		const vat = packs * 400 + shipping / 6;
-		stripe.mockResolvedValueOnce(Response.json(ukSession(packs, shipping)));
+		stripe.mockImplementationOnce(reply(ukSession(packs, shipping)));
 		const res = await worker.fetch(makeRequest("UK/" + packs), bindings());
 		expect(await res.json()).toEqual({ url: checkout });
 		const body = stripe.mock.lastCall?.[1]?.body;
@@ -142,6 +160,10 @@ it("includes 20% UK VAT on each pack and one delivery, and records the split on 
 		expect(form.has("shipping_address_collection[allowed_countries][1]")).toBe(false);
 		expect(form.get("automatic_tax[enabled]")).toBe("false");
 		expect(form.get("adaptive_pricing[enabled]")).toBe("false");
+		expect(form.get("metadata[edition]")).toBe("52-plus-2");
+		const lifetime = Number(form.get("expires_at")) - Date.now() / 1000;
+		expect(lifetime).toBeGreaterThanOrEqual(1800);
+		expect(lifetime).toBeLessThan(1810);
 		expect(form.get("line_items[0][price_data][unit_amount]")).toBe("2400");
 		expect(form.get("line_items[0][quantity]")).toBe(String(packs));
 		expect(form.get("line_items[0][price_data][currency]")).toBe("gbp");
@@ -174,10 +196,10 @@ it("blocks pre-VAT UK amounts and double taxation, including in test mode", asyn
 		ukSession(1, 500, false),
 		{ ...good, automatic_tax: { enabled: true } },
 	]) {
-		stripe.mockResolvedValueOnce(Response.json(session));
+		stripe.mockImplementationOnce(reply(session));
 		expect((await worker.fetch(makeRequest("UK/1"), bindings("test"))).status).toBe(502);
 	}
-	stripe.mockResolvedValueOnce(Response.json(good));
+	stripe.mockImplementationOnce(reply(good));
 	expect((await worker.fetch(makeRequest("UK/1"), bindings("test"))).status).toBe(200);
 });
 
@@ -211,8 +233,8 @@ it("rejects invalid requests, rate limits and missing credentials before calling
 });
 
 it("keeps live product and shipping identifiers out of the sandbox", async () => {
-	const stripe = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-		Response.json({
+	const stripe = vi.spyOn(globalThis, "fetch").mockImplementationOnce(
+		reply({
 			livemode: false,
 			currency: "gbp",
 			amount_subtotal: 6000,
@@ -252,7 +274,7 @@ it("withholds the URL on mismatched rates, totals, untrusted redirects and Strip
 		{ livemode: false },
 		{ url: "https://example.com/" },
 	]) {
-		stripe.mockResolvedValueOnce(Response.json({ ...good, ...change }));
+		stripe.mockImplementationOnce(reply({ ...good, ...change }));
 		expect((await worker.fetch(makeRequest("Europe/1"), bindings())).status).toBe(502);
 	}
 	stripe.mockResolvedValueOnce(new Response("internal details", { status: 400 }));
