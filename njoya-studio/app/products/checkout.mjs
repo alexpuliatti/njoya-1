@@ -28,6 +28,8 @@ export async function fetchStock(signal) {
   return readStock(response);
 }
 
+export class VerificationRequired extends Error {}
+
 export class StockChanged extends Error {
   constructor(stock) {
     super("Stock changed");
@@ -48,7 +50,8 @@ export async function createCheckout(region, packs, id, signal, token) {
   ) {
     throw new Error("Invalid order");
   }
-  if (typeof token !== "string" || !token || token.length > 2048)
+  if (!(packs === 1 && token === undefined) &&
+      (typeof token !== "string" || !token || token.length > 2048))
     throw new Error("Verification required");
   const response = await fetch(`${service}/checkout/${region}/${packs}`, {
     method: "POST",
@@ -58,6 +61,7 @@ export async function createCheckout(region, packs, id, signal, token) {
     signal,
   });
 
+  if (response.status === 428) throw new VerificationRequired();
   if (response.status === 409)
     throw new StockChanged(await readStock(response));
   if (!response.ok) throw new Error("Checkout unavailable");

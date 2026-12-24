@@ -96,11 +96,17 @@ in a sandbox. For an approved Worker release, run `cf deploy` in this directory.
 
 ## Checkout verification
 
-Only Buy now loads Cloudflare Turnstile. The managed widget sends a single-use
-token in the POST body. The Worker verifies the hostname, checkout action and
-order UUID with Siteverify before it can reserve stock. Reopening checkout for
-the same attempt obtains a fresh token with the same idempotency key. A failed
-verification leaves stock untouched. Stock polling, Stripe notifications and
+One unpaid single-pack checkout across all destinations can proceed without
+a challenge if at least one other pack will remain. The inventory object checks
+and records this atomically. Paid orders stop occupying that slot. Unresolved
+payments keep it. A retry reuses its order ID. If the slot is busy, the Worker
+returns 428 before contacting Stripe, and the buyer can verify with Turnstile.
+
+Larger orders and the last pack require verification. The managed widget loads
+only at checkout and sends a single-use token in the POST body. The Worker
+checks the hostname, checkout action and order UUID with Siteverify. Invalid
+tokens never fall back to the single-pack exception. A failed verification
+leaves stock untouched. Stock polling, Stripe notifications and
 the reconciliation alarm work independently of the widget.
 
 The public sitekey belongs in `app/products/checkout-check.tsx` in the website.

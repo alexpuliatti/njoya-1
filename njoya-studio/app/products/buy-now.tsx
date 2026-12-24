@@ -13,6 +13,7 @@ import {
   deviceRegion,
   fetchStock,
   StockChanged,
+  VerificationRequired,
 } from "./checkout.mjs";
 import CheckoutCheck from "./checkout-check";
 import styles from "./deck.module.css";
@@ -319,13 +320,15 @@ export default function BuyNow({
     if (!destination || !canBuy || pending.current) return;
     setOpen(false);
     setError(false);
-    if (process.env.NODE_ENV === "development") {
-      void openCheckout();
+    if (process.env.NODE_ENV !== "development") {
+      attempt.current ??= crypto.randomUUID();
+      if (packs > 1 || available === 1) {
+        setChecking(attempt.current);
 
-      return;
+        return;
+      }
     }
-    attempt.current ??= crypto.randomUUID();
-    setChecking(attempt.current);
+    void openCheckout();
   }
 
   async function openCheckout(token?: string) {
@@ -349,7 +352,7 @@ export default function BuyNow({
       }
 
       // Reuse the same Stripe session if the response was lost on the way back.
-      if (!attempt.current || !token) throw new Error("Verification required");
+      if (!attempt.current) throw new Error("Missing order ID");
       const url = await createCheckout(
         destination.name,
         packs,
@@ -363,7 +366,9 @@ export default function BuyNow({
       resetOrder();
     } catch (reason) {
       if (pending.current !== request) return;
-      if (reason instanceof StockChanged) {
+      if (reason instanceof VerificationRequired && !token) {
+        setChecking(attempt.current);
+      } else if (reason instanceof StockChanged) {
         resetOrder();
         setStock(reason.stock);
       } else {

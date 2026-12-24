@@ -234,15 +234,19 @@ export async function handle(request: Request, env: Env, inventory: Inventory) {
 	if (!limit.success) {
 		return fail(429);
 	}
-	// Authenticate this specific checkout attempt before it can touch stock.
-	// An idempotent retry uses a fresh Turnstile token and the same order ID.
-	const token = await readBounded(request, 2048);
-	if (!token || !(await verifiedBuyer(token, id, env.TURNSTILE_SECRET))) {
+	// The inventory object arbitrates the single challenge-free hold.
+	// Never downgrade an invalid proof or a failed verification to a quick order.
+	const token = request.body ? await readBounded(request, 2048) : "";
+	const quick = order.quantity === 1 && token === "";
+	if (!quick && (!token || !(await verifiedBuyer(token, id, env.TURNSTILE_SECRET)))) {
 		return fail(403);
 	}
 	await inventory.prepare();
-	const hold = await inventory.reserve(id, order.region, order.quantity);
+	const hold = await inventory.reserve(id, order.region, order.quantity, quick);
 	if (!hold.ok) {
+		if (hold.verificationRequired) {
+			return Response.json({ verificationRequired: true }, { status: 428, headers });
+		}
 		if (hold.busy) {
 			return fail(429);
 		}

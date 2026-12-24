@@ -339,3 +339,26 @@ it("bounds incoming webhook bytes while preserving a signed UTF-8 body split ove
 	expect((await send(body)).status).toBe(204);
 	expect((await send(body + " ")).status).toBe(400);
 });
+
+it("frees the quick checkout slot only on confirmed payment or release", async () => {
+	const stock = await signedInventory();
+	for (const outcome of ["expired", "completed"]) {
+		const holdId = crypto.randomUUID();
+		const result = await stock.reserve(holdId, "UK", 1, true);
+		if (!result.ok) {
+			throw new Error("Expected a quick checkout");
+		}
+		expect(await stock.attach(holdId, result.expires, "cs_test_" + holdId)).toBe(true);
+		await event(stock, "completed", data(holdId, "complete", "unpaid"));
+		expect(await stock.reserve("another", "UK", 1, true)).toMatchObject({
+			verificationRequired: true,
+		});
+		await event(
+			stock,
+			outcome,
+			outcome === "expired" ? data(holdId, "expired", "unpaid") : data(holdId),
+		);
+	}
+	expect(await stock.reserve("another", "UK", 1, true)).toMatchObject({ ok: true });
+	expect((await stock.stock()).available).toBe(11);
+});

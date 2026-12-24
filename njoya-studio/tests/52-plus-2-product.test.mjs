@@ -10,6 +10,7 @@ import {
   deviceRegion,
   fetchStock,
   StockChanged,
+  VerificationRequired,
   regionForZone,
 } from "../app/products/checkout.mjs";
 import { deckSchema } from "../lib/content/schema.mjs";
@@ -234,4 +235,20 @@ test("a steady mouse wheel can keep browsing and change direction", () => {
   );
 
   assert.deepEqual(turns, [1, 0, 0, 0, 1, -1]);
+});
+
+test("a single pack can proceed directly or request verification with the same attempt ID", async (t) => {
+  const url = "https://checkout.stripe.com/c/pay/fixture";
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ verificationRequired: true }, { status: 428 }),
+  );
+
+  await assert.rejects(createCheckout("UK", 1, "same"), VerificationRequired);
+  request.mock.mockImplementation(async () => Response.json({ url }));
+  assert.equal(await createCheckout("UK", 1, "same", undefined, "token"), url);
+  assert.equal(await createCheckout("UK", 1, "another"), url);
+  const calls = request.mock.calls.map((call) => call.arguments[1]);
+
+  assert.deepEqual(calls.map((options) => options.body), [undefined, "token", undefined]);
+  assert.equal(calls[0].headers["Idempotency-Key"], calls[1].headers["Idempotency-Key"]);
 });

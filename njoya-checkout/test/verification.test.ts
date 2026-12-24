@@ -115,3 +115,68 @@ it("applies response protections without changing stock, preflight or webhook ac
 	}
 	expect(api).not.toHaveBeenCalled();
 });
+
+it("allows only one unverified single across regions and preserves the last pack", async () => {
+	const inventory = makeInventory();
+	const a = crypto.randomUUID();
+	const b = crypto.randomUUID();
+	const results = await Promise.all([
+		inventory.reserve(a, "UK", 1, true),
+		inventory.reserve(b, "Europe", 1, true),
+	]);
+	expect(results.filter((item) => item.ok)).toHaveLength(1);
+	expect(results.find((item) => !item.ok)).toMatchObject({ verificationRequired: true });
+	expect((await inventory.stock()).available).toBe(12);
+	expect(await inventory.reserve("bulk", "USA", 2, true)).toMatchObject({
+		verificationRequired: true,
+	});
+	const last = makeInventory();
+	await last.reserve("verified", "UK", 12);
+	expect(await last.reserve("final", "UK", 1, true)).toMatchObject({ verificationRequired: true });
+	expect(await last.reserve("final", "UK", 1)).toMatchObject({ ok: true });
+});
+
+const quick = (key: string, body?: string) =>
+	new Request(endpoint + "/checkout/UK/1", {
+		method: "POST",
+		headers: { Origin: site, "Idempotency-Key": key },
+		body,
+	});
+
+it("keeps a quick checkout working without Turnstile, escalating another buyer before Stripe", async () => {
+	const inventory = makeInventory();
+	const api = vi.spyOn(globalThis, "fetch").mockImplementation((url, init) => {
+		if (url === verify) {
+			return Promise.resolve(Response.json(proof));
+		}
+		const params = new URLSearchParams(String(init?.body));
+		return Promise.resolve(
+			Response.json({
+				id:
+					"cs_test_" +
+					String(new Headers(init?.headers).get("Idempotency-Key")).replaceAll("-", ""),
+				livemode: false,
+				currency: "gbp",
+				amount_subtotal: 2400,
+				shipping_options: [{ shipping_amount: 600 }],
+				automatic_tax: { enabled: false },
+				expires_at: Number(params.get("expires_at")),
+				url: "https://checkout.stripe.com/c/pay/fixture",
+			}),
+		);
+	});
+	const first = crypto.randomUUID();
+	const unavailable = { ...env, TURNSTILE_SECRET: "" };
+	expect((await handle(quick(first, "invalid"), unavailable, inventory)).status).toBe(403);
+	expect((await handle(quick(first), unavailable, inventory)).status).toBe(200);
+	expect((await handle(quick(first), unavailable, inventory)).status).toBe(200);
+	expect((await handle(quick(id), unavailable, inventory)).status).toBe(428);
+	expect(api).toHaveBeenCalledTimes(2);
+	expect(
+		api.mock.calls.every(([url]) => url === "https://api.stripe.com/v1/checkout/sessions"),
+	).toBe(true);
+	expect((await inventory.stock()).available).toBe(12);
+	expect((await handle(quick(id, "valid"), env, inventory)).status).toBe(200);
+	expect((await inventory.stock()).available).toBe(11);
+	expect((await handle(quick(id), env, inventory)).status).toBe(428);
+});
