@@ -1,0 +1,576 @@
+/* Each example uses the same dimensions in the index and in the site. */
+.mount {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: var(--ink);
+  --ease: cubic-bezier(0.22, 0.78, 0.23, 1);
+}
+.menu {
+  --w: min(444px, 94cqw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  user-select: none;
+  isolation: isolate;
+}
+.menu a {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+  color: var(--muted);
+  transition: color 0.18s ease;
+}
+.menu a:is(.on, [aria-current]) {
+  color: var(--ink);
+}
+.menu a:focus-visible {
+  z-index: 5;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.menu img {
+  pointer-events: none;
+}
+.menu .name {
+  font-weight: 490;
+  line-height: 1.13;
+  letter-spacing: -0.03em;
+}
+.menu :is(a, .name) {
+  touch-action: manipulation;
+}
+
+/* 01. Three character performances and a hand of 52+2 cards. */
+.cast {
+  width: min(418px, 96cqw);
+}
+.cast a {
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  color: #dacfc2;
+}
+.cast .name {
+  font-size: clamp(13px, 3.8cqw, 16px);
+}
+.portrait {
+  width: 58px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.32s var(--ease);
+}
+.cast .actor {
+  display: block;
+  background-size: auto 100%;
+  background-position: 100% center;
+  height: 100%;
+  background-repeat: no-repeat;
+}
+.builder {
+  aspect-ratio: 256/217;
+  background-image: url(/media/motion/world-builder-turn.webp);
+}
+.explorer {
+  aspect-ratio: 256/205;
+  background-image: url(/media/motion/explorer-turn.webp);
+}
+.builder,
+.explorer {
+  transform: translateX(-10%);
+}
+.cast .observer {
+  aspect-ratio: 2/3;
+  background-image: url(/media/motion/observer-dance.webp);
+  background-position: 0 50%;
+}
+.cast a[aria-current] .name::after {
+  content: "";
+  display: block;
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #ebd5b9;
+}
+.cast .hand {
+  width: 26px;
+  aspect-ratio: 0.703;
+  position: relative;
+  transform: translateY(-1px);
+}
+.hand img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  transform-origin: 50% 94%;
+  box-shadow: 0 2px 6px #16080160;
+  transition: transform 0.42s var(--ease);
+}
+.hand img:first-child {
+  transform: translateX(-4px) rotate(-23deg);
+}
+.hand img:nth-child(2) {
+  transform: translateX(4px) rotate(23deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cast a:is(:hover, :focus-visible):not(:active) .portrait {
+    transform: translateY(-2px);
+  }
+  .cast a:is(:hover, :focus-visible) .actor {
+    animation: turn 0.48s steps(11) 2 alternate;
+  }
+  .cast a:is(:hover, :focus-visible) .observer {
+    animation: dance 1.15s steps(15) 1;
+  }
+  .cast a:is(:hover, :focus-visible) img:first-child {
+    transform: translateX(-6px) rotate(-40deg);
+  }
+  .cast a:is(:hover, :focus-visible) img:nth-child(2) {
+    transform: translateX(6px) rotate(40deg);
+  }
+  .cast a:is(:hover, :focus-visible) img:last-child {
+    transform: translateY(-5px);
+  }
+}
+@keyframes turn {
+  to {
+    background-position: 0% 50%;
+  }
+}
+@keyframes dance {
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* 02. An editor's grease pencil. Baselines and hit boxes never shift. */
+.proof {
+  gap: clamp(12px, 4.8cqw, 32px);
+}
+.proof a {
+  color: #ebdfd0;
+  min-height: 54px;
+}
+.proof .name {
+  font-size: clamp(19px, 5.55cqw, 31px);
+  letter-spacing: -0.062em;
+  font-weight: 460;
+}
+.folio {
+  align-self: center;
+  margin: -1.7em 0 0 0.36em;
+  font: 500 clamp(8px, 2.1cqw, 10px) / 1 var(--mono);
+  color: #c6b6a7;
+  letter-spacing: -0.055em;
+}
+.proof svg {
+  position: absolute;
+  width: calc(100% + clamp(16px, 5cqw, 30px));
+  height: clamp(35px, 10.5cqw, 52px);
+  overflow: visible;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.proof path {
+  stroke: #ff6645;
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    stroke-dashoffset 0.2s 0.15s;
+}
+.proof a.on path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    opacity 0.1s,
+    stroke-dashoffset 0.42s var(--ease);
+}
+.proof a[aria-current]:not(.on) .folio {
+  color: #ff734d;
+}
+
+/* 03. Overlapping samples of paper with four different cuts. */
+.swatches {
+  width: min(462px, 96cqw);
+  padding: 0 5px;
+}
+.swatches a {
+  flex: 1;
+  isolation: isolate;
+  min-height: 64px;
+}
+.swatches a:nth-child(1) {
+  --stock: #b9c68a;
+  --rot: -5deg;
+}
+.swatches a:nth-child(2) {
+  --stock: #c1a8da;
+  --rot: 4deg;
+}
+.swatches a:nth-child(3) {
+  --stock: #ffbd62;
+  --rot: -4deg;
+}
+.swatches a:nth-child(4) {
+  --stock: #f58f81;
+  --rot: 4deg;
+}
+.sample {
+  display: grid;
+  place-items: center;
+  width: 108%;
+  position: absolute;
+  aspect-ratio: 104/54;
+  transform: rotate(var(--rot));
+  transform-origin: 50% 80%;
+  transition: transform 0.4s var(--ease);
+  filter: drop-shadow(0 3px 2px #190e0855);
+}
+.sample svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: var(--stock);
+}
+.sample svg path {
+  filter: url(#paper);
+}
+.sample .name {
+  position: relative;
+  color: #291d17;
+  font-weight: 620;
+  font-size: clamp(14px, 4.2cqw, 19px);
+  letter-spacing: -0.057em;
+}
+.swatches a.on {
+  z-index: 3;
+}
+.swatches a.on .sample {
+  transform: translateY(-10%) rotate(0) scale(1.05);
+}
+.swatches a[aria-current] .sample .name:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.16em;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-3deg);
+}
+.swatches a:active .sample {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* 04. Punch each letter into a 5 by 7 grid of lights. */
+.lights {
+  gap: clamp(13px, 4.4cqw, 24px);
+  padding: 0 clamp(19px, 5.6cqw, 34px);
+  height: 60px;
+  background: linear-gradient(180deg, #403832, #221d19 42%, #342e29 100%);
+  border: 1px solid #16100d;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 #ffffff35,
+    0 3px 1px #100a07,
+    0 7px 12px #100a074f;
+}
+.lights:before {
+  content: "";
+  position: absolute;
+  inset: 7px 14px;
+  border-radius: 5px;
+  background:
+    radial-gradient(circle, #2d2822 0.8px, transparent 1.3px) center / 3.5px
+      3.5px,
+    #14110f;
+  box-shadow:
+    0 1px 1px #f1dbc52e,
+    inset 0 2px 7px #000;
+  pointer-events: none;
+}
+.lights:after {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  pointer-events: none;
+  background:
+    radial-gradient(
+        circle,
+        #211e1a 1px,
+        #534a42 2px,
+        #110e0d 3px,
+        transparent 3.5px
+      )
+      left center/7px 7px no-repeat,
+    radial-gradient(
+        circle,
+        #211e1a 1px,
+        #534a42 2px,
+        #110e0d 3px,
+        transparent 3.5px
+      )
+      right center/7px 7px no-repeat;
+}
+.lights .name {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.bulbs {
+  display: block;
+  color: #cebaa2;
+  transition: color 0.17s;
+}
+.bulbs svg {
+  height: clamp(13px, 4.15cqw, 20px);
+  display: block;
+  fill: currentColor;
+}
+.lights a[aria-current] .bulbs {
+  color: #ff8952;
+  filter: drop-shadow(0 0 4px #ff5b1d85);
+}
+.lights a.on .bulbs {
+  color: #ff9754;
+  filter: drop-shadow(0 0 4px #ff5b1dba);
+}
+.lights a::before,
+.proof a::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lights a.on .bulbs svg {
+    animation: ignite 0.32s ease-out;
+  }
+}
+@keyframes ignite {
+  0% {
+    opacity: 0.6;
+  }
+  45% {
+    filter: brightness(1.6);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* 05. Two exposures per section, using the studio's own photographs. */
+.film {
+  width: min(475px, 96cqw);
+  height: 76px;
+  background: #100e0c;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px #dca76e30,
+    0 3px 6px #0002;
+}
+.film:before,
+.film:after {
+  content: "";
+  position: absolute;
+  inset: 3px 5px auto;
+  height: 4px;
+  background: radial-gradient(closest-side, #967d66 80%, transparent) 0
+    center/10px 4px repeat-x;
+  opacity: 0.86;
+}
+.film:after {
+  top: auto;
+  bottom: 3px;
+}
+.film a {
+  flex: 1;
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  border-radius: 2px;
+}
+.film .name {
+  font-size: clamp(13px, 4cqw, 16px);
+  font-weight: 540;
+  color: white;
+  text-shadow: 0 1px 5px #140b07;
+}
+.film .takes,
+.takes img,
+.film a:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.film a:after {
+  content: "";
+  background: #160c0666;
+  box-shadow: inset 0 0 9px #0e08055c;
+}
+.takes img {
+  object-fit: cover;
+  transition: transform 0.45s var(--ease);
+}
+.film a:last-child img {
+  object-position: 50% 31%;
+}
+.takes img + img {
+  transform: translateY(100%);
+}
+.film a:is(:hover, :focus-visible) img:first-child {
+  transform: translateY(-100%);
+}
+.film a:is(:hover, :focus-visible) img + img {
+  transform: translateY(0);
+}
+.film a[aria-current]:after {
+  box-shadow: inset 0 0 0 1.5px #fbc37a;
+}
+.film a.on:after {
+  background: #140b0348;
+}
+.film a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 06. Keep the route steady while the Observer moves along it. */
+.guide {
+  width: var(--w);
+  height: 80px;
+  align-items: end;
+}
+.guide:before {
+  content: "";
+  position: absolute;
+  left: 12.5%;
+  right: 12.5%;
+  bottom: 29px;
+  height: 1px;
+  background: linear-gradient(90deg, #ac9471, #dac6b3, #ac9471);
+}
+.guide a {
+  flex: 1;
+  height: 100%;
+  align-items: flex-end;
+  padding: 0 0 2px;
+  font-size: clamp(13px, 3.8cqw, 16px);
+}
+.guide .station {
+  position: absolute;
+  bottom: 26px;
+  width: 7px;
+  height: 7px;
+  background: #d5b998;
+  box-shadow: 0 0 0 3px var(--bg);
+  border-radius: 50%;
+  transition: transform 0.24s var(--ease);
+}
+.guide a[aria-current] .station {
+  background: #fc8566;
+  transform: scale(1.24);
+}
+.walker {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  pointer-events: none;
+  width: 0;
+}
+.walker i {
+  display: block;
+  width: 34px;
+  aspect-ratio: 2/3;
+  background: url(/media/motion/observer-dance.webp) left center / 1600% 100%
+    no-repeat;
+  transform: translate(-50%, 2px);
+}
+.walker[data-direction] i {
+  background-size: 800% 100%;
+  background-position: calc(var(--step, 0) * 100% / 7) center;
+}
+.walker[data-direction="left"] i {
+  background-image: url(/media/motion/observer-walk-left.webp);
+}
+.walker[data-direction="right"] i {
+  background-image: url(/media/motion/observer-walk-right.webp);
+}
+@container (max-width: 470px) {
+  .film {
+    height: 62px;
+  }
+  .portrait {
+    height: 38px;
+    width: 49px;
+  }
+  .cast .hand {
+    width: 23px;
+  }
+  .cast a {
+    gap: 3px;
+  }
+  .guide {
+    height: 66px;
+  }
+  .guide:before {
+    bottom: 25px;
+  }
+  .guide .station {
+    bottom: 22px;
+  }
+  .walker {
+    bottom: 26px;
+  }
+  .walker i {
+    width: 27px;
+  }
+  .lights {
+    height: 52px;
+  }
+}
+@container (max-width: 365px) {
+  .proof {
+    gap: 4.2cqw;
+  }
+  .proof .name {
+    font-size: 5.7cqw;
+  }
+  .lights {
+    gap: 3.7cqw;
+  }
+  .bulbs svg {
+    height: 4.15cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu *,
+  .menu *::before,
+  .menu *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

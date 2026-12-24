@@ -1,0 +1,63 @@
+/* Applied only to HTML responses on the prototype server. */
+html:root {
+  --studio-header-height: clamp(88px, 11svh, 112px);
+  --studio-navigation-height: 0px;
+}
+.studio-body .header-navigation,
+.studio-body .studio-navigation,
+.studio-body .section-menu {
+  display: none !important;
+}
+.studio-body .studio-header,
+.studio-body .viewer-header {
+  position: sticky !important;
+  z-index: 80;
+  top: 0;
+  background: var(--studio-bg);
+  height: var(--studio-header-height) !important;
+  min-height: 0;
+  padding-block: 0;
+}
+.studio-body .viewer-logo {
+  visibility: hidden;
+}
+.studio-main:has(.portfolio-stage.has-statement) {
+  height: calc(100dvh - var(--studio-header-height));
+}
+.studio-body:has(.portfolio-stage.has-statement) .studio-footer {
+  display: flex;
+  padding-bottom: 0;
+}
+@media (max-width: 767px) {
+  html:root {
+    --studio-header-height: calc(64px + env(safe-area-inset-top));
+  }
+  .studio-body .viewer-logo {
+    visibility: visible;
+  }
+  .studio-body:has(.portfolio-stage.has-statement) .studio-footer {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  html:root {
+    --studio-header-height: 64px;
+  }
+  .studio-body:has(.has-statement) .studio-main {
+    padding-bottom: 0;
+  }
+  .studio-body:has(.has-statement) .studio-footer {
+    display: none;
+  }
+  .portfolio-stage.has-statement {
+    height: calc(100dvh - var(--studio-header-height));
+  }
+}
+/* Checkout and newsletter submissions are outside this local design review. */
+fieldset:has([aria-label="Quantity of packs"])
+  > :not([aria-haspopup="dialog"]) {
+  display: none !important;
+}
+.newsletter-signup form {
+  pointer-events: none;
+}

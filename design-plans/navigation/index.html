@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#261b15" />
+    <title>Navigation studies · Njoya Studios</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="preload"
+      href="geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/media/motion/observer-walk-left.webp"
+      as="image"
+    />
+    <link
+      rel="preload"
+      href="/media/motion/observer-walk-right.webp"
+      as="image"
+    />
+    <link rel="stylesheet" href="review.css" />
+    <link rel="stylesheet" href="menus.css" />
+    <script type="module" src="review.js"></script>
+  </head>
+  <body>
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <filter id="paper" color-interpolation-filters="sRGB">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency=".8"
+          numOctaves="3"
+          stitchTiles="stitch"
+          result="fibres"
+        />
+        <feColorMatrix in="fibres" type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope=".28" />
+        </feComponentTransfer>
+        <feComposite in2="SourceGraphic" operator="in" result="texture" />
+        <feBlend in="SourceGraphic" in2="texture" mode="multiply" />
+      </filter>
+      <symbol id="desktop" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="13" rx="2" />
+        <path d="M12 17v4M8 21h8" />
+      </symbol>
+      <symbol id="phone" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="2" />
+        <path d="M11 19h2" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M6 5h13v13" />
+      </symbol>
+      <symbol id="grid" viewBox="0 0 24 24">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M3 9V3h6M3 15v6h6M21 15v6h-6m6-12V3h-6" />
+      </symbol>
+      <symbol id="collapse" viewBox="0 0 24 24">
+        <path d="M3 9h6V3m-6 12h6v6m12-6h-6v6m6-12h-6V3" />
+      </symbol>
+      <symbol id="house" viewBox="0 0 24 24">
+        <path d="M3 11 12 3 21 11V21H14V14H10V21H3Z" />
+      </symbol>
+    </svg>
+    <main id="overview">
+      <header class="mast">
+        <img alt="Njoya Studios" src="/media/brand/logo-njoya-white.png" />
+        <h1>Navigation studies</h1>
+        <div class="modes" role="group" aria-label="Preview width">
+          <button
+            data-device="desktop"
+            aria-pressed="true"
+            aria-label="Desktop preview"
+            title="Desktop"
+          >
+            <svg><use href="#desktop" /></svg>Desktop
+          </button>
+          <button
+            data-device="phone"
+            aria-pressed="false"
+            aria-label="Phone preview"
+            title="Phone"
+          >
+            <svg><use href="#phone" /></svg>Phone
+          </button>
+        </div>
+      </header>
+      <div id="studies"></div>
+    </main>
+    <main id="preview" hidden>
+      <div class="canvas">
+        <div id="device">
+          <div id="live" class="mount"></div>
+          <iframe
+            title="Njoya Studios"
+            id="site"
+            allow="autoplay"
+            src="about:blank"
+          ></iframe>
+        </div>
+      </div>
+      <div id="review" aria-label="Compare designs" role="group">
+        <button id="all" title="All studies (Esc)" aria-label="All studies">
+          <svg><use href="#grid" /></svg><span>All studies</span>
+        </button>
+        <span class="current" aria-live="polite"></span>
+        <div id="switcher" role="group" aria-label="Navigation style"></div>
+        <div class="tools">
+          <button id="home" title="Homepage" aria-label="Homepage">
+            <svg><use href="#house" /></svg>
+          </button>
+          <button
+            data-device="desktop"
+            aria-label="Desktop preview"
+            title="Desktop"
+          >
+            <svg><use href="#desktop" /></svg>
+          </button>
+          <button data-device="phone" aria-label="Phone preview" title="Phone">
+            <svg><use href="#phone" /></svg>
+          </button>
+          <button
+            id="full"
+            aria-label="Hide comparison controls"
+            title="Hide comparison controls"
+          >
+            <svg><use href="#expand" /></svg>
+          </button>
+        </div>
+      </div>
+      <button
+        id="restore"
+        hidden
+        title="Show comparison controls"
+        aria-label="Show comparison controls"
+      >
+        <svg><use href="#collapse" /></svg>
+      </button>
+    </main>
+  </body>
+</html>
