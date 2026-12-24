@@ -1,12 +1,13 @@
 .header {
+  width: 100%;
   max-width: 1900px;
-  margin: clamp(9px, 1.65svh, 25px) auto 0;
+  margin: 0 auto;
   padding-inline: 4.4vw;
 }
 .heading {
   display: flex;
   justify-content: space-between;
-  margin: clamp(15px, 2svh, 24px) 0 clamp(20px, 2.75svh, 34px);
+  margin: clamp(4px, 0.6svh, 10px) 0 clamp(18px, 2.5svh, 30px);
   gap: 22px;
   align-items: end;
 }
@@ -75,7 +76,6 @@
 @media (max-width: 767px) {
   .header {
     padding-inline: var(--studio-gutter);
-    margin-top: 0;
   }
   .heading {
     flex-direction: column;
