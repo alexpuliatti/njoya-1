@@ -39,7 +39,7 @@ export function checkoutFor(region) {
   return destinations.find(({ name }) => name === region);
 }
 
-export async function createCheckout(region, packs, id, signal) {
+export async function createCheckout(region, packs, id, signal, token) {
   if (
     !checkoutFor(region) ||
     !Number.isInteger(packs) ||
@@ -48,9 +48,12 @@ export async function createCheckout(region, packs, id, signal) {
   ) {
     throw new Error("Invalid order");
   }
+  if (typeof token !== "string" || !token || token.length > 2048)
+    throw new Error("Verification required");
   const response = await fetch(`${service}/checkout/${region}/${packs}`, {
     method: "POST",
     headers: { "Idempotency-Key": id },
+    body: token,
     redirect: "error",
     signal,
   });

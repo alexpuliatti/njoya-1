@@ -4,13 +4,21 @@ import { handle } from "../src/index.ts";
 import catalog from "../../njoya-studio/docs/52-plus-2-shipping-rates.json";
 import { maxPacksPerOrder } from "../../njoya-studio/lib/52-plus-2-limits.mjs";
 
+// Exercise pricing and inventory independently of the external bot check.
+vi.mock("../src/verification.ts", () => ({ verifiedBuyer: () => Promise.resolve(true) }));
+
 const origin = "https://njoyastudios.com";
 const endpoint = "https://example.com/checkout/";
 const id = crypto.randomUUID();
 const checkout = "https://checkout.stripe.com/c/pay/example";
 const makeRequest = (path: string, method = "POST", site = origin) =>
-	new Request(endpoint + path, { method, headers: { Origin: site, "Idempotency-Key": id } });
+	new Request(endpoint + path, {
+		method,
+		body: method === "POST" ? "fixture" : undefined,
+		headers: { Origin: site, "Idempotency-Key": id },
+	});
 const bindings = (mode = "live", success = true) => ({
+	TURNSTILE_SECRET: "fixture",
 	STRIPE_SECRET_KEY: mode ? "rk_" + mode + "_fake" : "",
 	CHECKOUT_LIMIT: { limit: () => Promise.resolve({ success }) },
 });

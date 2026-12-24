@@ -19,6 +19,7 @@ export default defineConfig({
 		},
 		env: {
 			STRIPE_SECRET_KEY: bindings.secret(),
+			TURNSTILE_SECRET: bindings.secret(),
 			CHECKOUT_LIMIT: bindings.rateLimit({
 				namespace: "5252",
 				simple: { limit: 15, period: 60 },

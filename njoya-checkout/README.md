@@ -93,3 +93,24 @@ real checkout sessions. Use `GET /health` for connectivity checks. Use a
 separate test environment with a sandbox key for payment tests. Sandbox mode
 uses the corresponding inline GBP amounts because live IDs are unavailable
 in a sandbox. For an approved Worker release, run `cf deploy` in this directory.
+
+## Checkout verification
+
+Only Buy now loads Cloudflare Turnstile. The managed widget sends a single-use
+token in the POST body. The Worker verifies the hostname, checkout action and
+order UUID with Siteverify before it can reserve stock. Reopening checkout for
+the same attempt obtains a fresh token with the same idempotency key. A failed
+verification leaves stock untouched. Stock polling, Stripe notifications and
+the reconciliation alarm work independently of the widget.
+
+The public sitekey belongs in `app/products/checkout-check.tsx` in the website.
+Keep the corresponding `TURNSTILE_SECRET` in the production Worker secret
+store. Use separate credentials for testing. Never log tokens or request
+bodies. The verification tests simulate Cloudflare and Stripe locally.
+
+For the initial rollout publish the token-sending site first and check it in
+a browser before enabling enforcement on the Worker. A buyer with an older
+tab can refresh the product page. Keep the Durable Object class and instance
+names stable. If verification breaks checkout, restore the previous known
+working Worker version with the same storage and secret bindings, then
+recheck health and stock. Never reset inventory as part of a rollback.

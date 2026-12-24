@@ -38,3 +38,17 @@ npm run test:pages
 All published content and images are static files. Updating local content requires a new build; there is no runtime database or content server. Videos stay disabled pending the original files.
 
 The normal `npm run build` still creates the standalone Node.js build documented in [self-hosting](self-hosting.md).
+
+## Release checks and browser policies
+
+Open a pull request against main. The read-only Validate storefront and
+checkout job tests the static build and the Worker without production
+credentials. The Pages workflow publishes after merge. The checkout Worker
+has its own release process in the checkout README.
+
+The Pages build adds a Content Security Policy and referrer policy to every
+exported HTML document after Next generates it. Inline script hashes depend
+on the exact output. Rebuild instead of editing exported pages. Test navigation,
+media, search and checkout when changing the allowed sources. Response-only
+protections such as HSTS and frame-ancestors require control of the site's
+HTTP headers and cannot be supplied by these HTML tags.

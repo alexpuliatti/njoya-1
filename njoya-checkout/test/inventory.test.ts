@@ -5,10 +5,14 @@ import { handle } from "../src/index.ts";
 import { previousCheckouts } from "../src/inventory.ts";
 import { registerWebhook } from "../src/stripe.ts";
 
+// Exercise pricing and inventory independently of the external bot check.
+vi.mock("../src/verification.ts", () => ({ verifiedBuyer: () => Promise.resolve(true) }));
+
 const origin = "https://njoyastudios.com";
 const endpoint = "https://example.com";
 const secret = "whsec_local_fixture";
 const bindings = {
+	TURNSTILE_SECRET: "fixture",
 	STRIPE_SECRET_KEY: "rk_test_example",
 	CHECKOUT_LIMIT: { limit: () => Promise.resolve({ success: true }) },
 };
@@ -17,6 +21,7 @@ type Stock = ReturnType<typeof create>;
 const order = (packs: number, id = crypto.randomUUID(), region = "UK") =>
 	new Request(endpoint + "/checkout/" + region + "/" + packs, {
 		method: "POST",
+		body: "fixture",
 		headers: { Origin: origin, "Idempotency-Key": id },
 	});
 const read = () => new Request(endpoint + "/stock", { headers: { Origin: origin } });
@@ -306,4 +311,31 @@ it("expires only older unpaid sessions without an active payment and waits for S
 	await runDurableObjectAlarm(stock);
 	expect(expired.sort()).toEqual(["abandoned", "rejected"]);
 	expect((await stock.stock()).available).toBe(8);
+});
+
+it("bounds incoming webhook bytes while preserving a signed UTF-8 body split over chunks", async () => {
+	const stock = await signedInventory();
+	const prefix = '{"type":"ignored","note":"';
+	const suffix = '£"}';
+	const encoder = new TextEncoder();
+	const body = prefix + "x".repeat(262_144 - encoder.encode(prefix + suffix).length) + suffix;
+	const send = async (text: string) => {
+		const bytes = encoder.encode(text);
+		const stream = new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.enqueue(bytes.slice(0, -3));
+				controller.enqueue(bytes.slice(-3));
+				controller.close();
+			},
+		});
+		const request = new Request(endpoint + "/stripe/webhook", {
+			method: "POST",
+			headers: { "Stripe-Signature": await signature(text) },
+			body: stream,
+		});
+		expect(request.headers.has("Content-Length")).toBe(false);
+		return handle(request, bindings, stock);
+	};
+	expect((await send(body)).status).toBe(204);
+	expect((await send(body + " ")).status).toBe(400);
 });

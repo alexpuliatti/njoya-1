@@ -1,4 +1,5 @@
 import { exports } from "cloudflare:workers";
+import { verifiedBuyer } from "./verification.ts";
 import type { PackInventory } from "./inventory.ts";
 import { stripe, webhookPath } from "./stripe.ts";
 export { PackInventory } from "./inventory.ts";
@@ -22,11 +23,22 @@ const countries: Record<Region, Array<string>> = {
 	Japan: ["JP"],
 };
 
+const securityHeaders = {
+	"Cache-Control": "no-store",
+	"Content-Security-Policy":
+		"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+	"Strict-Transport-Security": "max-age=31536000",
+	"X-Content-Type-Options": "nosniff",
+	"X-Frame-Options": "DENY",
+	"Referrer-Policy": "no-referrer",
+	"Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
 const headers = {
+	...securityHeaders,
 	"Access-Control-Allow-Origin": origin,
 	"Access-Control-Allow-Headers": "Idempotency-Key",
 	"Access-Control-Allow-Methods": "GET, POST",
-	"Cache-Control": "no-store",
 };
 
 function fail(status: number) {
@@ -142,24 +154,53 @@ type Inventory = Pick<
 	"prepare" | "reserve" | "attach" | "notify" | "stock" | "status"
 >;
 
+const webhookByteLimit = 262_144;
+
+// Bound the actual bytes read, including requests without a declared length.
+// Preserve split UTF-8 characters and any BOM for signature verification.
+async function readBounded(request: Request, limit: number) {
+	if (!request.body || Number(request.headers.get("Content-Length")) > limit) {
+		return null;
+	}
+	const stream: ReadableStream<unknown> = request.body;
+	const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+	let size = 0;
+	let body = "";
+	try {
+		for await (const chunk of stream) {
+			if (!ArrayBuffer.isView(chunk)) {
+				return null;
+			}
+			size += chunk.byteLength;
+			if (size > limit) {
+				return null;
+			}
+			body += decoder.decode(chunk, { stream: true });
+		}
+		return body + decoder.decode();
+	} catch {
+		return null;
+	}
+}
+
 export async function handle(request: Request, env: Env, inventory: Inventory) {
 	const url = new URL(request.url);
 	if (url.pathname === "/health" && request.method === "GET") {
 		return Response.json(
 			{ service: "njoya-checkout", ...(await inventory.status()) },
-			{ headers: { "Cache-Control": "no-store" } },
+			{ headers: securityHeaders },
 		);
 	}
 	if (url.pathname === webhookPath && request.method === "POST") {
 		const signature = request.headers.get("Stripe-Signature");
-		if (!signature || Number(request.headers.get("Content-Length")) > 262_144) {
+		if (!signature) {
 			return fail(400);
 		}
-		const body = await request.text();
-		if (body.length > 262_144 || !(await inventory.notify(body, signature))) {
+		const body = await readBounded(request, webhookByteLimit);
+		if (!body || !(await inventory.notify(body, signature))) {
 			return fail(400);
 		}
-		return new Response(null, { status: 204 });
+		return new Response(null, { status: 204, headers: securityHeaders });
 	}
 	if (request.headers.get("Origin") !== origin) {
 		return fail(403);
@@ -192,6 +233,12 @@ export async function handle(request: Request, env: Env, inventory: Inventory) {
 	});
 	if (!limit.success) {
 		return fail(429);
+	}
+	// Authenticate this specific checkout attempt before it can touch stock.
+	// An idempotent retry uses a fresh Turnstile token and the same order ID.
+	const token = await readBounded(request, 2048);
+	if (!token || !(await verifiedBuyer(token, id, env.TURNSTILE_SECRET))) {
+		return fail(403);
 	}
 	await inventory.prepare();
 	const hold = await inventory.reserve(id, order.region, order.quantity);
