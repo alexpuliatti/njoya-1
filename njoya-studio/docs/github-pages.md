@@ -2,12 +2,12 @@
 
 The repository's `.github/workflows/pages.yml` builds the website from `njoya-studio/` and publishes only the generated `out/` directory. It runs on changes pushed to `main`, or from the workflow's **Run workflow** button. The original Sanity archive is excluded from the repository and deployment.
 
-The project URL is **https://alexpuliatti.github.io/njoya-1/**. In repository **Settings → Pages**, the publishing source must be **GitHub Actions**.
+The live site is **https://njoyastudios.com/**. In repository **Settings → Pages**, the publishing source must be **GitHub Actions**.
 
 ## Editing and publishing
 
 1. Edit local JSON content and add prepared images using the main README's workflow.
-2. Commit and push changes to `main`.
+2. Push a branch and open a pull request against `main`. Merge it once the required checks pass and conversations are resolved.
 3. Wait for **Deploy website to GitHub Pages** in the Actions tab to finish.
 
 GitHub installs dependencies, validates content, runs the content/search tests, builds the static pages, checks routes/assets and publishes the artifact. Failed checks prevent deployment.
@@ -38,3 +38,17 @@ npm run test:pages
 All published content and images are static files. Updating local content requires a new build; there is no runtime database or content server. Videos stay disabled pending the original files.
 
 The normal `npm run build` still creates the standalone Node.js build documented in [self-hosting](self-hosting.md).
+
+## Release checks and browser policies
+
+Open a pull request against main. The read-only Validate storefront and
+checkout job tests the static build and the Worker without production
+credentials. The Pages workflow publishes after merge. The checkout Worker
+has its own release process in the checkout README.
+
+The Pages build adds a Content Security Policy and referrer policy to every
+exported HTML document after Next generates it. Inline script hashes depend
+on the exact output. Rebuild instead of editing exported pages. Test navigation,
+media, search and checkout when changing the allowed sources. Response-only
+protections such as HSTS and frame-ancestors require control of the site's
+HTTP headers and cannot be supplied by these HTML tags.

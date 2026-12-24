@@ -10,6 +10,7 @@ import {
   deviceRegion,
   fetchStock,
   StockChanged,
+  VerificationRequired,
   regionForZone,
 } from "../app/products/checkout.mjs";
 import { deckSchema } from "../lib/content/schema.mjs";
@@ -38,7 +39,9 @@ test("52+2 submits the region and pack count and accepts only Stripe Checkout UR
     await assert.rejects(createCheckout(region, count, id), /Invalid order/);
   }
   assert.equal(request.mock.callCount(), 0);
-  assert.equal(await createCheckout("Japan", 13, id), stripe);
+  await assert.rejects(createCheckout("Japan", 13, id), /Verification required/);
+  assert.equal(request.mock.callCount(), 0);
+  assert.equal(await createCheckout("Japan", 13, id, undefined, "proof"), stripe);
   const [url, options] = request.mock.calls[0].arguments;
 
   assert.equal(
@@ -48,15 +51,15 @@ test("52+2 submits the region and pack count and accepts only Stripe Checkout UR
   assert.equal(options.method, "POST");
   assert.equal(options.headers["Idempotency-Key"], id);
   assert.equal(options.redirect, "error");
-  assert.equal(options.body, undefined);
+  assert.equal(options.body, "proof");
   request.mock.mockImplementation(async () =>
     Response.json({ url: "https://checkout.stripe.com.example.org/" }),
   );
-  await assert.rejects(createCheckout("UK", 2, id), /Invalid checkout URL/);
+  await assert.rejects(createCheckout("UK", 2, id, undefined, "proof"), /Invalid checkout URL/);
   request.mock.mockImplementation(
     async () => new Response(null, { status: 503 }),
   );
-  await assert.rejects(createCheckout("Europe", 3, id), /Checkout unavailable/);
+  await assert.rejects(createCheckout("Europe", 3, id, undefined, "proof"), /Checkout unavailable/);
 });
 
 test("52+2 reads fresh stock and rejects contradictory or stale checkout data", async (t) => {
@@ -82,7 +85,7 @@ test("52+2 reads fresh stock and rejects contradictory or stale checkout data", 
     request.mock.mockImplementation(async () =>
       Response.json(stock, { status: 409 }),
     );
-    await assert.rejects(createCheckout("UK", 1, "id"), (error) => {
+    await assert.rejects(createCheckout("UK", 1, "id", undefined, "proof"), (error) => {
       assert.ok(error instanceof StockChanged);
       assert.deepEqual(error.stock, stock);
       return true;
@@ -232,4 +235,20 @@ test("a steady mouse wheel can keep browsing and change direction", () => {
   );
 
   assert.deepEqual(turns, [1, 0, 0, 0, 1, -1]);
+});
+
+test("a single pack can proceed directly or request verification with the same attempt ID", async (t) => {
+  const url = "https://checkout.stripe.com/c/pay/fixture";
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ verificationRequired: true }, { status: 428 }),
+  );
+
+  await assert.rejects(createCheckout("UK", 1, "same"), VerificationRequired);
+  request.mock.mockImplementation(async () => Response.json({ url }));
+  assert.equal(await createCheckout("UK", 1, "same", undefined, "token"), url);
+  assert.equal(await createCheckout("UK", 1, "another"), url);
+  const calls = request.mock.calls.map((call) => call.arguments[1]);
+
+  assert.deepEqual(calls.map((options) => options.body), [undefined, "token", undefined]);
+  assert.equal(calls[0].headers["Idempotency-Key"], calls[1].headers["Idempotency-Key"]);
 });

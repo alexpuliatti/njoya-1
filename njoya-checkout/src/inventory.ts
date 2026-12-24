@@ -13,6 +13,7 @@ type Reservation = {
 	expires: number;
 	session?: string;
 	paid?: boolean;
+	quick?: boolean;
 };
 type Session = {
 	created?: number;
@@ -23,7 +24,9 @@ type Session = {
 	payment_intent?: { status?: string } | string | null;
 };
 type Notification = { type: string; data: { object: Session } };
-type Start = { ok: true; expires: number; session?: string } | { ok: false; busy: boolean };
+type Start =
+	| { ok: true; expires: number; session?: string }
+	| { ok: false; busy: boolean; verificationRequired?: boolean };
 
 type PreviousSession = Session & {
 	created: number;
@@ -171,7 +174,7 @@ export class PackInventory extends DurableObject<Env> {
 		return { available, soldOut: paid >= initialStock };
 	}
 
-	async reserve(id: string, region: string, packs: number): Promise<Start> {
+	async reserve(id: string, region: string, packs: number, quick = false): Promise<Start> {
 		// No await between checking stock and saving the hold. A second request
 		// for the last pack sees this write before either request contacts Stripe.
 		const existing = this.kv.get<Reservation>(prefix + id);
@@ -184,17 +187,30 @@ export class PackInventory extends DurableObject<Env> {
 			) {
 				return { ok: false, busy: false };
 			}
+			if (quick && !existing.quick) {
+				return { ok: false, busy: false, verificationRequired: true };
+			}
 			if (!existing.session) {
 				return { ok: false, busy: true };
 			}
 			return { ok: true, expires: existing.expires, session: existing.session };
 		}
-		if (!Number.isInteger(packs) || packs < 1 || packs > this.stock().available) {
+		const available = this.stock().available;
+		if (!Number.isInteger(packs) || packs < 1 || packs > available) {
 			return { ok: false, busy: false };
+		}
+		// One outstanding single-pack checkout can skip the challenge across
+		// all regions, and only while another pack remains. No network calls
+		// between checking this condition and persisting the reservation.
+		if (
+			quick &&
+			(packs !== 1 || available <= 1 || this.orders().some((order) => order.quick && !order.paid))
+		) {
+			return { ok: false, busy: false, verificationRequired: true };
 		}
 		// Stripe requires a minimum of 30 minutes from receipt of the API call.
 		const expires = Math.ceil(Date.now() / 1000) + holdSeconds;
-		this.kv.put(prefix + id, { id, region, packs, expires });
+		this.kv.put(prefix + id, { id, region, packs, expires, quick });
 		if ((await this.ctx.storage.getAlarm()) === null) {
 			await this.ctx.storage.setAlarm(Date.now() + minute);
 		}

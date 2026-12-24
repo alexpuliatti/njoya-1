@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { protectPages } from "./browser-policy.mjs";
 import { assertExportMedia } from "./export-media.mjs";
 import { matchesSearch } from "../lib/content/search.mjs";
 import { shootCategories, shootSettingSchema } from "../lib/content/shoot-settings.mjs";
 
 const output = path.resolve("out");
+await protectPages(output, true);
 const { basePath, origin } = JSON.parse(
   await fs.readFile(path.join(output, "pages-build.json"), "utf8"),
 );
@@ -51,6 +53,11 @@ const exists = async (file) =>
     () => true,
     () => false,
   );
+const aboutPage = await fs.readFile(pagePath("/about"), "utf8");
+const newsletter = aboutPage.match(/<input\b[^>]*\bid="newsletter-email"[^>]*>/)?.[0];
+assert.ok(newsletter, "Newsletter placeholder missing");
+assert.doesNotMatch(newsletter, /\sname\s*=/i, "Native submission must omit the placeholder email");
+
 const searchIndex = JSON.parse(
   await fs.readFile(path.join(output, "search-index.json"), "utf8"),
 );

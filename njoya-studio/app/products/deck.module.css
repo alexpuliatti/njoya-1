@@ -1240,3 +1240,34 @@ dialog.lightbox::backdrop {
     display: none;
   }
 }
+
+.checkDialog:global(.studio-dialog) {
+  padding: 8px;
+}
+
+.challenge:empty::after {
+  content: "Checking your browser…";
+  color: var(--studio-muted);
+}
+
+.checkPanel {
+  max-width: 390px;
+  padding: clamp(10px, 3vw, 22px);
+}
+
+.checkPanel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.checkPanel h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.checkPanel p {
+  overflow-wrap: anywhere;
+}

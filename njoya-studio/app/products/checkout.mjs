@@ -28,6 +28,8 @@ export async function fetchStock(signal) {
   return readStock(response);
 }
 
+export class VerificationRequired extends Error {}
+
 export class StockChanged extends Error {
   constructor(stock) {
     super("Stock changed");
@@ -39,7 +41,7 @@ export function checkoutFor(region) {
   return destinations.find(({ name }) => name === region);
 }
 
-export async function createCheckout(region, packs, id, signal) {
+export async function createCheckout(region, packs, id, signal, token) {
   if (
     !checkoutFor(region) ||
     !Number.isInteger(packs) ||
@@ -48,13 +50,18 @@ export async function createCheckout(region, packs, id, signal) {
   ) {
     throw new Error("Invalid order");
   }
+  if (!(packs === 1 && token === undefined) &&
+      (typeof token !== "string" || !token || token.length > 2048))
+    throw new Error("Verification required");
   const response = await fetch(`${service}/checkout/${region}/${packs}`, {
     method: "POST",
     headers: { "Idempotency-Key": id },
+    body: token,
     redirect: "error",
     signal,
   });
 
+  if (response.status === 428) throw new VerificationRequired();
   if (response.status === 409)
     throw new StockChanged(await readStock(response));
   if (!response.ok) throw new Error("Checkout unavailable");

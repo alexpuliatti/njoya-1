@@ -93,3 +93,30 @@ real checkout sessions. Use `GET /health` for connectivity checks. Use a
 separate test environment with a sandbox key for payment tests. Sandbox mode
 uses the corresponding inline GBP amounts because live IDs are unavailable
 in a sandbox. For an approved Worker release, run `cf deploy` in this directory.
+
+## Checkout verification
+
+One unpaid single-pack checkout across all destinations can proceed without
+a challenge if at least one other pack will remain. The inventory object checks
+and records this atomically. Paid orders stop occupying that slot. Unresolved
+payments keep it. A retry reuses its order ID. If the slot is busy, the Worker
+returns 428 before contacting Stripe, and the buyer can verify with Turnstile.
+
+Larger orders and the last pack require verification. The managed widget loads
+only at checkout and sends a single-use token in the POST body. The Worker
+checks the hostname, checkout action and order UUID with Siteverify. Invalid
+tokens never fall back to the single-pack exception. A failed verification
+leaves stock untouched. Stock polling, Stripe notifications and
+the reconciliation alarm work independently of the widget.
+
+The public sitekey belongs in `app/products/checkout-check.tsx` in the website.
+Keep the corresponding `TURNSTILE_SECRET` in the production Worker secret
+store. Use separate credentials for testing. Never log tokens or request
+bodies. The verification tests simulate Cloudflare and Stripe locally.
+
+For the initial rollout publish the token-sending site first and check it in
+a browser before enabling enforcement on the Worker. A buyer with an older
+tab can refresh the product page. Keep the Durable Object class and instance
+names stable. If verification breaks checkout, restore the previous known
+working Worker version with the same storage and secret bindings, then
+recheck health and stock. Never reset inventory as part of a rollback.

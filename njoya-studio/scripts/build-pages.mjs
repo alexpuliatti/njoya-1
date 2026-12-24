@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { protectPages } from "./browser-policy.mjs";
 import { fileURLToPath } from "node:url";
 import { pruneUnusedExportMedia } from "./export-media.mjs";
 
@@ -64,6 +65,7 @@ try {
     console.log(
       `Omitted ${mediaPruning.removedFiles} unused export files (${(mediaPruning.removedBytes / 1_000_000).toFixed(2)} MB); prepared source media is unchanged.`,
     );
+    await protectPages(path.join(staging, "out"));
     const output = path.join(root, "out");
     await fs.rm(output, { recursive: true, force: true });
     await fs.cp(path.join(staging, "out"), output, { recursive: true });

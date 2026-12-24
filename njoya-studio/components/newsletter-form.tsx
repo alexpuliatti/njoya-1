@@ -22,13 +22,13 @@ export default function NewsletterForm() {
         Email address
       </label>
       <div className="newsletter-field">
+        {/* Keep this placeholder unnamed so native form submission omits the email. */}
         <input
           required
           aria-describedby="newsletter-status"
           autoComplete="email"
           autoCapitalize="none"
           id="newsletter-email"
-          name="email"
           placeholder="Your email address"
           spellCheck={false}
           type="email"

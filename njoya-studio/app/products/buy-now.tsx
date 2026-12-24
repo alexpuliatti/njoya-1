@@ -13,7 +13,9 @@ import {
   deviceRegion,
   fetchStock,
   StockChanged,
+  VerificationRequired,
 } from "./checkout.mjs";
+import CheckoutCheck from "./checkout-check";
 import styles from "./deck.module.css";
 import TermsDialog from "./terms-dialog";
 
@@ -207,6 +209,7 @@ export default function BuyNow({
   const available = stock?.available ?? 0;
   const needsChoice = available > 0 && (packs > available || !packs);
   const canBuy = available > 0 && !needsChoice && !offline;
+  const [checking, setChecking] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [previewRates, setPreviewRates] = useState<PreviewRates>();
@@ -244,7 +247,10 @@ export default function BuyNow({
           setOffline(false);
         }
       } catch {
-        if (current === request) setOffline(true);
+        if (current === request) {
+          setOffline(true);
+          setChecking(undefined);
+        }
       } finally {
         window.clearTimeout(timeout);
         current = undefined;
@@ -269,6 +275,7 @@ export default function BuyNow({
     if (stock && packs > stock.available) {
       // Never silently switch a customer's order to a smaller quantity.
       attempt.current = undefined;
+      setChecking(undefined);
       setPacks(0);
       setPreviewRates(undefined);
     }
@@ -283,6 +290,7 @@ export default function BuyNow({
 
   useEffect(() => {
     function cancel() {
+      setChecking(undefined);
       pending.current?.abort();
       pending.current = undefined;
     }
@@ -297,10 +305,11 @@ export default function BuyNow({
 
   function resetOrder() {
     attempt.current = undefined;
+    setChecking(undefined);
     setError(false);
   }
 
-  async function goToCheckout() {
+  function goToCheckout() {
     if (offline) {
       setOffline(false);
       setStock(null);
@@ -311,9 +320,23 @@ export default function BuyNow({
     if (!destination || !canBuy || pending.current) return;
     setOpen(false);
     setError(false);
+    if (process.env.NODE_ENV !== "development") {
+      attempt.current ??= crypto.randomUUID();
+      if (packs > 1 || available === 1) {
+        setChecking(attempt.current);
+
+        return;
+      }
+    }
+    void openCheckout();
+  }
+
+  async function openCheckout(token?: string) {
+    setChecking(undefined);
+    if (!destination || !canBuy || pending.current) return;
     setBusy(true);
     const request = new AbortController();
-    const timeout = window.setTimeout(() => request.abort(), 15000);
+    const timeout = window.setTimeout(() => request.abort(), 22000);
 
     pending.current = request;
     try {
@@ -329,12 +352,13 @@ export default function BuyNow({
       }
 
       // Reuse the same Stripe session if the response was lost on the way back.
-      attempt.current ??= crypto.randomUUID();
+      if (!attempt.current) throw new Error("Missing order ID");
       const url = await createCheckout(
         destination.name,
         packs,
         attempt.current,
         request.signal,
+        token,
       );
 
       if (pending.current !== request) return;
@@ -342,7 +366,9 @@ export default function BuyNow({
       resetOrder();
     } catch (reason) {
       if (pending.current !== request) return;
-      if (reason instanceof StockChanged) {
+      if (reason instanceof VerificationRequired && !token) {
+        setChecking(attempt.current);
+      } else if (reason instanceof StockChanged) {
         resetOrder();
         setStock(reason.stock);
       } else {
@@ -487,6 +513,13 @@ export default function BuyNow({
           arrival. These are not included in our prices and are the buyer&apos;s
           responsibility.
         </p>
+      )}
+      {checking && canBuy && (
+        <CheckoutCheck
+          orderId={checking}
+          onClose={() => setChecking(undefined)}
+          onVerified={openCheckout}
+        />
       )}
       {terms && (
         <TermsDialog
