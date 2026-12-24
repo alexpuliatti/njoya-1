@@ -1,8 +1,8 @@
 const navigation = [
-  { label: "WORK", href: "/work" },
-  { label: "LAB", href: "/lab" },
-  { label: "OBJECTS", href: "/products" },
-  { label: "ABOUT", href: "/about" },
+  { label: "Work", href: "/work" },
+  { label: "Lab", href: "/lab" },
+  { label: "Objects", href: "/products" },
+  { label: "About", href: "/about" },
 ];
 
 export const siteConfig = {
@@ -10,7 +10,6 @@ export const siteConfig = {
   description:
     "A multidisciplinary creative practice working across space, image, objects and experiences.",
   navItems: navigation,
-  navMenuItems: navigation,
 };
 
 export type SiteConfig = typeof siteConfig;

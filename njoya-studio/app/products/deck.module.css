@@ -13,14 +13,14 @@
 :global(.studio-main):has(> .story) + :global(.studio-footer) {
   position: fixed;
   left: 0;
-  bottom: max(var(--deck-credit-bottom), env(safe-area-inset-bottom));
+  bottom: calc(var(--studio-navigation-height) + var(--deck-credit-bottom));
   display: flex;
   padding-block: 0;
 }
 
 .story {
-  --top: var(--studio-header-height, 112px);
-  --screen: calc(100svh - var(--top));
+  --top: var(--studio-header-height);
+  --screen: calc(100svh - var(--top) - var(--studio-navigation-height));
   --art: min(56vw, calc(var(--screen) - 64px), 960px);
   position: relative;
   height: calc(var(--screen) + 171svh);
@@ -907,7 +907,7 @@ dialog.lightbox::backdrop {
 
 @media (max-width: 767px) {
   :global(html):has(.story) {
-    --deck-credit-bottom: max(12px, env(safe-area-inset-bottom));
+    --deck-credit-bottom: 12px;
     --deck-guide-bottom: calc(var(--deck-credit-bottom) + 28px);
   }
 
@@ -1016,10 +1016,13 @@ dialog.lightbox::backdrop {
 /* Keep the title and shipping text out of the card animation's space. */
 @media (max-width: 767px) and (orientation: portrait) {
   .visual {
-    height: min(100vw, 110%);
+    /* The pack occupies the middle 78% of each square frame. */
+    height: min(100vw, 122%);
     min-height: 0;
   }
   .title {
+    /* The square video extends into this row on short screens. */
+    z-index: 1;
     display: grid;
     grid-template-columns: auto auto;
     column-gap: 16px;
@@ -1057,10 +1060,13 @@ dialog.lightbox::backdrop {
   }
 }
 
-@media (max-height: 765px) and (max-width: 767px) {
+@media (max-height: 765px) and (max-width: 767px) and (orientation: portrait) {
   :global(html):has(.story) {
-    --deck-credit-bottom: max(8px, env(safe-area-inset-bottom));
-    --deck-guide-bottom: calc(var(--deck-credit-bottom) + 24px);
+    --deck-guide-bottom: 4px;
+  }
+
+  :global(.studio-main):has(> .story) + :global(.studio-footer) {
+    display: none;
   }
 
   .story {
@@ -1075,9 +1081,10 @@ dialog.lightbox::backdrop {
   }
 }
 
-/* Pair the controls on shorter phones. Give the expanded shipping picker and
+/* Pair the controls on phones. Give the expanded shipping picker and
    the import notice a full row without reducing the size of the spread. */
-@media (max-height: 800px) and (max-width: 767px) and (orientation: portrait) {
+@media (max-width: 767px) and (orientation: portrait),
+  (min-width: 550px) and (max-height: 384px) {
   .checkout {
     display: grid;
     width: min(90vw, 400px);
@@ -1108,7 +1115,7 @@ dialog.lightbox::backdrop {
 @media (max-height: 520px) and (orientation: landscape) {
   :global(.studio-main):has(> .story) + :global(.studio-footer) {
     right: auto;
-    bottom: max(20px, env(safe-area-inset-bottom));
+    bottom: calc(var(--studio-navigation-height) + 20px);
   }
 
   .story {
@@ -1118,7 +1125,7 @@ dialog.lightbox::backdrop {
   .stage {
     grid-template-columns: 1fr var(--art) 1fr;
     grid-template-rows: auto;
-    padding: 0 4vw 56px;
+    padding: 0 max(4vw, env(safe-area-inset-left), env(safe-area-inset-right)) 56px;
     gap: 0;
   }
 
@@ -1193,9 +1200,29 @@ dialog.lightbox::backdrop {
   }
 }
 
-@media (max-height: 520px) and (max-width: 640px) and (orientation: landscape) {
+@media (min-height: 385px) and (max-height: 520px) and (max-width: 700px) and (orientation: landscape) {
   .checkout:has(.importNotice) + .guide {
     left: 46%;
+  }
+}
+
+/* A short landscape viewport cannot fit four checkout rows above the menu. */
+@media (min-width: 550px) and (max-height: 384px) {
+  :global(.studio-main):has(> .story) + :global(.studio-footer) {
+    display: none;
+  }
+  .stage {
+    --art: min(100vw - 394px, var(--screen) - 50px);
+    grid-template-columns: minmax(0, 1fr) var(--art) max(234px, 44%);
+  }
+  .checkout,
+  .checkout:has(.importNotice) {
+    align-self: center;
+    width: 100%;
+    column-gap: 12px;
+  }
+  .guide {
+    left: 36%;
   }
 }
 

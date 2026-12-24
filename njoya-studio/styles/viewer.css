@@ -181,13 +181,18 @@
   padding-inline: 4.4vw;
 }
 .viewer-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: var(--studio-bg);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  height: clamp(90px, 12svh, 124px);
+  grid-template-columns: 1fr auto auto;
+  gap: 20px;
+  height: var(--studio-header-height);
   align-items: center;
 }
 .viewer-logo img {
-  width: 108px;
+  width: clamp(84px, 10vw, 108px);
   height: auto;
 }
 .viewer-actions {

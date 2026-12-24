@@ -11,7 +11,7 @@ import { assetPath } from "@/lib/asset-path";
 import { getSite } from "@/lib/content/repository";
 import SearchProvider from "@/components/search-provider";
 import { Navbar } from "@/components/navbar";
-import StudioNavigation from "@/components/njoya-carousel-bottom-menu";
+import StudioNavigation from "@/components/studio-navigation";
 import { siteConfig } from "@/config/site";
 import { fontSans } from "@/config/fonts";
 import { INTRO_BOOTSTRAP } from "@/lib/intro";
@@ -54,12 +54,12 @@ export default async function RootLayout({
               Skip to content
             </a>
             <Navbar instagram={site.instagram} />
+            <StudioNavigation />
             <main className="studio-main" id="main-content" tabIndex={-1}>
               {children}
             </main>
             <footer className="studio-footer">
               <small>Copyright © 2027</small>
-              <StudioNavigation />
             </footer>
           </SearchProvider>
         </Providers>

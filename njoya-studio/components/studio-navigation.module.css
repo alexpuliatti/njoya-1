@@ -1,0 +1,134 @@
+.navigation {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+  height: var(--studio-header-height);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.line {
+  --marker: 29px;
+  --figure: 34px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(444px, 100vw - 408px);
+  height: 80px;
+  pointer-events: auto;
+}
+.line::before {
+  content: "";
+  position: absolute;
+  inset: auto 12.5% var(--marker);
+  height: 1px;
+  background: linear-gradient(90deg, #ac9471, #dac6b3, #ac9471);
+}
+.line a {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 2px;
+  font-size: 16px;
+  font-weight: 490;
+  line-height: 1.13;
+  letter-spacing: -0.03em;
+  color: var(--studio-muted);
+  transition: color 160ms ease;
+}
+.line a::before {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--marker) - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--studio-bg);
+  background: #d5b998;
+  transition: transform 240ms var(--studio-ease);
+}
+.line a:is([aria-current], :focus-visible, :active) {
+  color: var(--studio-text);
+}
+.line a:focus-visible {
+  outline-offset: -1px;
+  border-radius: 6px;
+}
+.line a[aria-current]::before {
+  background: #fc8566;
+  transform: scale(1.24);
+}
+@media (hover: hover) {
+  .line a:hover {
+    color: var(--studio-text);
+  }
+}
+.walker {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--marker) - 1px);
+  width: 25%;
+  pointer-events: none;
+}
+.pose {
+  display: block;
+  width: var(--figure);
+  aspect-ratio: 2 / 3;
+  margin: auto;
+  overflow: hidden;
+}
+.pose span {
+  display: none;
+  height: 100%;
+  background-size: 100% 100%;
+}
+.pose [data-strip="dance"] {
+  display: block;
+  width: 1600%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Draw one eight-pose cycle per stride. Only the moving strip is animated. */
+  .walker[data-ready][data-direction] [data-strip="dance"] {
+    display: none;
+  }
+  .walker[data-ready][data-direction="left"] [data-strip="walk-left"],
+  .walker[data-ready][data-direction="right"] [data-strip="walk-right"] {
+    display: block;
+    width: 800%;
+    animation: steps 500ms steps(8) infinite;
+  }
+}
+@keyframes steps {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (max-width: 767px), (max-height: 520px) and (orientation: landscape) {
+  .navigation {
+    inset: auto 0 0;
+    height: var(--studio-navigation-height);
+    padding: 0 max(3vw, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(3vw, env(safe-area-inset-left));
+    background: var(--studio-bg);
+    border-top: 1px solid var(--studio-line);
+    pointer-events: auto;
+  }
+  .line {
+    --marker: 25px;
+    --figure: clamp(20px, 3.25svh, 27px);
+    height: min(66px, 100% - 4px);
+    width: min(444px, 100%);
+  }
+  .line a {
+    font-size: clamp(13px, 3.8vw, 16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walker,
+  .line a,
+  .line a::before {
+    transition: none;
+  }
+}

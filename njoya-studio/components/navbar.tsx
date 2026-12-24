@@ -2,72 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Instagram, Menu, Search } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Instagram, Search } from "lucide-react";
 
 import { useSearch } from "./search-provider";
 import { StudioButton, StudioIconButton } from "./ui/studio-button";
 
-import { siteConfig } from "@/config/site";
 import Image from "@/components/studio-image";
 import { assetPath } from "@/lib/asset-path";
 
 export function Navbar({ instagram }: { instagram: string }) {
-  const pathname = usePathname().replace(/\/$/, "") || "/";
-  const isHome = pathname === "/";
+  const pathname = usePathname();
   const search = useSearch();
-  const menuRef = useRef<HTMLDetailsElement>(null);
-  const menuButtonRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (menuRef.current) menuRef.current.open = false;
-  }, [pathname]);
-
-  useEffect(() => {
-    const closeOutside = (event: PointerEvent) => {
-      const menu = menuRef.current;
-
-      if (
-        menu?.open &&
-        event.target instanceof Node &&
-        !menu.contains(event.target)
-      )
-        menu.open = false;
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && menuRef.current?.open) {
-        menuRef.current.open = false;
-        menuButtonRef.current?.focus();
-      }
-    };
-
-    window.addEventListener("pointerdown", closeOutside);
-    window.addEventListener("keydown", closeOnEscape);
-
-    return () => {
-      window.removeEventListener("pointerdown", closeOutside);
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, []);
 
   if (pathname.startsWith("/work/projects/")) return null;
-
-  const sectionLinks = siteConfig.navItems.map(({ href, label }) => (
-    <Link
-      key={href}
-      aria-current={
-        pathname === href || pathname.startsWith(`${href}/`)
-          ? "page"
-          : undefined
-      }
-      href={href}
-      onClick={() => {
-        if (menuRef.current) menuRef.current.open = false;
-      }}
-    >
-      {label}
-    </Link>
-  ));
 
   return (
     <header className="studio-header">
@@ -82,20 +29,7 @@ export function Navbar({ instagram }: { instagram: string }) {
           width={3302}
         />
       </Link>
-      {!isHome && (
-        <nav aria-label="Main navigation" className="header-navigation">
-          {sectionLinks}
-        </nav>
-      )}
       <div className="header-actions">
-        {!isHome && (
-          <details ref={menuRef} className="section-menu">
-            <summary ref={menuButtonRef} aria-label="Menu">
-              <Menu size={20} strokeWidth={1.6} />
-            </summary>
-            <nav aria-label="Mobile navigation">{sectionLinks}</nav>
-          </details>
-        )}
         <StudioIconButton
           aria-haspopup="dialog"
           aria-keyshortcuts="Meta+k Control+k"

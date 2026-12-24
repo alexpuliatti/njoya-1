@@ -97,6 +97,18 @@ for (const category of shootCategories) {
 }
 for (const route of routes)
   assert.ok(await exists(pagePath(route)), `Missing static page: ${route}`);
+const sections = ["/work", "/lab", "/products", "/about"];
+for (const route of ["/", ...sections, "/work/exhibition", `/work/projects/${works[0].slug}`]) {
+  const html = await fs.readFile(pagePath(route), "utf8");
+  const menus = [...html.matchAll(/<nav\b[^>]*aria-label="Main navigation"[^>]*>(.*?)<\/nav>/gs)];
+  assert.equal(menus.length, 1, `Expected one main navigation on ${route}`);
+  const links = [...menus[0][1].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+  assert.deepEqual(
+    links.map(([tag, href]) => [href, tag.includes('aria-current="page"')]),
+    sections.map((section) => [`${basePath}${section}/`, route === section || route.startsWith(`${section}/`)]),
+    `Incorrect navigation links or active section on ${route}`,
+  );
+}
 const product = await fs.readFile(pagePath("/products"), "utf8");
 assert.match(
   product,

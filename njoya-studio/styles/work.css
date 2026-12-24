@@ -1,8 +1,5 @@
-.studio-body:has(.work-archive, .category-stage) {
-  --work-edge: var(--studio-header-height, clamp(88px, 11.3svh, 118px));
-}
-.studio-body:has(.work-archive, .category-stage) .studio-header {
-  height: var(--work-edge);
+.studio-body:has(.category-stage) {
+  --work-edge: max(var(--studio-header-height), var(--studio-navigation-height) + 30px);
 }
 .studio-main:has(> .viewer) {
   padding-bottom: 12px;
@@ -11,13 +8,13 @@
 /* Equal space above and below the whole group keeps it on the viewport centre. */
 .studio-main:has(> .category-stage) {
   min-height: 0;
-  padding: 0;
+  padding: calc(var(--work-edge) - var(--studio-header-height)) 0 0;
 }
 .studio-main:has(> .category-stage) + .studio-footer {
   display: flex;
   align-items: center;
-  min-height: var(--work-edge);
-  padding-block: 0 env(safe-area-inset-bottom);
+  min-height: calc(var(--work-edge) - var(--studio-navigation-height));
+  padding-block: 0;
 }
 .category-stage {
   --columns: var(--category-count);
@@ -72,7 +69,7 @@
   .category-stage {
     --columns: 2;
     --card-gap: 18px;
-    --card-height: max(220px, var(--available-height) - 144px - 6svh);
+    --card-height: max(152px, var(--available-height) - 144px - 6svh);
     gap: clamp(12px, 3svh, 24px);
   }
   .category-track {
@@ -110,10 +107,10 @@
 }
 @media (min-width: 550px) and (max-height: 520px) {
   .studio-body:has(.category-stage) {
-    --work-edge: 60px;
+    --work-edge: var(--studio-navigation-height);
   }
-  .studio-body:has(.category-stage) .studio-header {
-    padding-block: 8px;
+  .studio-main:has(> .category-stage) + .studio-footer {
+    display: none;
   }
   .category-stage {
     --columns: var(--category-count);
@@ -135,15 +132,19 @@
     height: 14px;
   }
 }
-/* Share the viewport with the actual header and footer. On short screens
-   let the whole page scroll together so the navigation can't hide the title. */
+/* Share the viewport with the header, footer and phone navigation. */
 .studio-body > :has(> .studio-main > .work-archive) {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--studio-navigation-height));
 }
-.studio-body:has(.work-archive) .studio-header {
-  position: relative;
+@media (max-width: 767px), (max-height: 520px) and (orientation: landscape) {
+  .studio-body:has(.work-archive) .studio-header {
+    position: relative;
+  }
+  .studio-main:has(> .work-archive) + .studio-footer {
+    padding-block: 4px 10px;
+  }
 }
 .studio-main:has(> .work-archive) {
   flex: auto;
@@ -390,7 +391,7 @@
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: calc(100% / var(--columns));
-      grid-template-rows: minmax(230px, 1fr) max-content;
+      grid-template-rows: minmax(clamp(180px, 100svh - 365px, 230px), 1fr) max-content;
     }
     .work-archive .project-slide,
     .work-archive .project-card {
@@ -401,6 +402,18 @@
     .work-archive .project-card-media {
       height: auto;
     }
+  }
+}
+@media (min-width: 768px) and (min-height: 521px) and (max-height: 660px) {
+  .studio-main:has(> .work-archive) > header h1 {
+    font-size: clamp(38px, 4vw, 44px);
+  }
+  .work-archive .archive-caption {
+    font-size: 16px;
+    margin-block: 8px 0;
+  }
+  .studio-main:has(> .work-archive) + .studio-footer {
+    padding-block: 4px 8px;
   }
 }
 @media (max-width: 767px) {
@@ -420,7 +433,7 @@
     flex-basis: 86%;
   }
   .work-archive .project-card-media {
-    height: clamp(216px, min(101vw, 100svh - 330px), 560px);
+    height: clamp(216px, min(101vw, 100svh - var(--studio-header-height) - var(--studio-navigation-height) - 206px), 560px);
   }
   .archive-caption {
     margin-top: 11px;
@@ -444,10 +457,6 @@
   }
 }
 @media (min-width: 550px) and (max-height: 520px) {
-  .studio-body:has(.work-archive) .studio-header {
-    height: 60px;
-    padding-block: 8px;
-  }
   .work-archive .project-slide {
     flex-basis: 50%;
   }
