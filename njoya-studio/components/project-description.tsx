@@ -1,6 +1,7 @@
 import type { NjoyaCarouselItem } from "@/lib/njoya-carousel-types";
 
 import { ChevronDown, Plus } from "lucide-react";
+import { useState } from "react";
 
 export default function ProjectDescription({
   item,
@@ -13,6 +14,14 @@ export default function ProjectDescription({
     (credit) => credit.label !== "Client / publication",
   );
   const Title = popup ? "h2" : "h1";
+  // Only popups mount on demand. Leave the gallery within reach on phones
+  // and preserve the visitor's choice if the device rotates.
+  const [initiallyOpen] = useState(
+    () =>
+      popup &&
+      (!item.gallery?.length ||
+        window.matchMedia("(min-width: 768px)").matches),
+  );
 
   return (
     <div className="viewer-description">
@@ -30,7 +39,7 @@ export default function ProjectDescription({
         <p className="viewer-setting">{item.shootSettingLabel}</p>
       )}
       {item.metadata.length > 0 && (
-        <details open={popup}>
+        <details open={initiallyOpen}>
           <summary>
             Project credits{" "}
             {!popup && <small>{String(credits.length).padStart(2, "0")}</small>}

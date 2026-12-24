@@ -136,12 +136,13 @@ for (const slot of home.featured) {
   );
 
   assert.ok(preview, `Missing homepage Motion preview: ${work.slug}`);
+  // The card's visibility observer starts the preview when it enters view.
   assert.ok(
-    preview.includes('preload="metadata"') &&
+    preview.includes('preload="none"') &&
       /\bmuted=""/i.test(preview) &&
       /\bplaysinline=""/i.test(preview) &&
       /\bloop=""/i.test(preview),
-    `Homepage Motion cards must use the silent inline looping preview: ${work.slug}`,
+    `Homepage Motion cards must defer the silent inline looping preview: ${work.slug}`,
   );
 }
 // A serialized source in the React payload is insufficient: native local

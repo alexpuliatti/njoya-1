@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import Image from "./studio-image";
 import { SearchField } from "./ui/search-field";
@@ -39,6 +39,23 @@ export default function StudioSearch({
     [catalog, query],
   );
   const active = items[current];
+
+  // A phone keyboard can shrink the visible area without changing dvh.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = input.current?.closest("dialog");
+
+    if (!viewport || !dialog) return;
+    const resize = () => {
+      if (viewport.scale !== 1) return;
+      dialog.style.setProperty("--search-height", `${viewport.height}px`);
+    };
+
+    resize();
+    viewport.addEventListener("resize", resize);
+
+    return () => viewport.removeEventListener("resize", resize);
+  }, []);
 
   function change(text: string) {
     setQuery(text);

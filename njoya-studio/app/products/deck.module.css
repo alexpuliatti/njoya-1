@@ -922,14 +922,14 @@ dialog.lightbox::backdrop {
   }
 
   .story {
-    --guide-space: calc(var(--deck-guide-bottom) + 64px);
-    --art: min(100vw, 54svh);
+    --guide-space: calc(var(--deck-guide-bottom) + 58px);
+    --art: 100vw;
   }
 
   .stage {
     --menu-height: 220px;
     --pack-scale: 0.42;
-    padding: 8px 0 calc(var(--guide-space) + 12px);
+    padding: 8px 0 var(--guide-space);
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, var(--art)) auto;
     align-content: center;
@@ -968,7 +968,7 @@ dialog.lightbox::backdrop {
   .checkout {
     position: relative;
     justify-self: center;
-    width: min(76vw, 272px);
+    width: min(86vw, 352px);
     font-size: 14px;
   }
 
@@ -1013,6 +1013,32 @@ dialog.lightbox::backdrop {
   }
 }
 
+/* Keep the title and shipping text out of the card animation's space. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .visual {
+    height: min(100vw, 110%);
+    min-height: 0;
+  }
+  .title {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 16px;
+    align-items: center;
+    text-align: left;
+  }
+  .title h1 {
+    grid-row: span 2;
+    margin: 0;
+    font-size: clamp(40px, 6.3svh, 60px);
+  }
+  .title p {
+    align-self: end;
+  }
+  .title p + p {
+    align-self: start;
+  }
+}
+
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .checkout {
     transition: transform var(--menu-time) var(--studio-ease);
@@ -1038,8 +1064,7 @@ dialog.lightbox::backdrop {
   }
 
   .story {
-    --guide-space: calc(var(--deck-guide-bottom) + 58px);
-    --art: min(92vw, 44svh);
+    --guide-space: calc(var(--deck-guide-bottom) + 54px);
   }
 
   .stage {
@@ -1047,6 +1072,36 @@ dialog.lightbox::backdrop {
     --pack-scale: 0.96;
     --pack-opacity: 0;
     gap: 0;
+  }
+}
+
+/* Pair the controls on shorter phones. Give the expanded shipping picker and
+   the import notice a full row without reducing the size of the spread. */
+@media (max-height: 800px) and (max-width: 767px) and (orientation: portrait) {
+  .checkout {
+    display: grid;
+    width: min(90vw, 400px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    font-size: 13px;
+  }
+  .checkout .shipping {
+    align-self: end;
+  }
+  .termsButton {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+  .picker,
+  .picker + .shipping {
+    grid-column: 1 / -1;
+  }
+  .picker ~ .termsButton {
+    grid-row: 3;
+  }
+  .shippingNote {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 }
 

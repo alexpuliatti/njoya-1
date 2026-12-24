@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ContentImage } from "@/lib/content/types";
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -10,16 +11,15 @@ import CategoryBrowser from "@/components/category-browser";
 import { getCategories, getWorks } from "@/lib/content/repository";
 
 export const metadata: Metadata = { title: "Work" };
-const mobileCardWidth = "calc((100vw - clamp(36px, 10vw, 48px)) * 0.92)";
-const mobileCardHeight = "clamp(330px, 67svh, 640px)";
-const tabletCardWidth = "calc((91.2vw - 30px) / 2)";
-const tabletCardHeight = `calc((${tabletCardWidth}) * 4 / 3)`;
+// One portrait card, two tablet cards or the full row. Each crop is 3:4.
+const mobileCardWidth = "84vw";
+const tabletCardWidth = "calc((91.2vw - 18px) / 2)";
+const cardSize = (width: string, cover?: ContentImage) =>
+  coverSize(width, `calc((${width}) * 4 / 3)`, cover);
 
 export default async function WorkPage() {
   const [categories, works] = await Promise.all([getCategories(), getWorks()]);
-  // Match the responsive grid and height cap in globals.css.
-  const desktopCardWidth = `min(calc((91.2vw - ${(categories.length - 1) * 24}px) / ${categories.length}), calc(max(240px, 100svh - 230px) * 0.75))`;
-  const desktopCardHeight = `calc((${desktopCardWidth}) * 4 / 3)`;
+  const desktopCardWidth = `calc((91.2vw - ${(categories.length - 1) * 24}px) / ${categories.length})`;
 
   return (
     <CategoryBrowser categoryCount={categories.length}>
@@ -40,8 +40,8 @@ export default async function WorkPage() {
                   fill
                   alt={cover.alt}
                   image={cover}
-                  priority={index < 3}
-                  sizes={`(max-width: 767px) ${coverSize(mobileCardWidth, mobileCardHeight, cover)}, (max-width: 1023px) ${coverSize(tabletCardWidth, tabletCardHeight, cover)}, ${coverSize(desktopCardWidth, desktopCardHeight, cover)}`}
+                  priority={index === 0}
+                  sizes={`(min-width: 550px) and (max-height: 520px) ${cardSize("18vw", cover)}, (max-width: 767px) ${cardSize(mobileCardWidth, cover)}, (max-width: 1023px) ${cardSize(tabletCardWidth, cover)}, ${cardSize(desktopCardWidth, cover)}`}
                   src={assetPath(cover.src)}
                 />
               )}

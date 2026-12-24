@@ -246,6 +246,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .root[data-layout="home"] .heading {
+    padding-top: 0;
+  }
+
   .heading .letter {
     transform: none !important;
   }

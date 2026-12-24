@@ -14,7 +14,10 @@ export function imageSrcSet(image?: ContentImage) {
     .join(", ");
 }
 export function panelImageSize(image?: ContentImage) {
-  return `(max-width: 767px) ${coverSize("calc(100vw - 56px)", "calc((100vw - 56px) * 1.25)", image)}, ${coverSize("min(52vw, 620px)", "min(70svh, 760px)", image)}`;
+  const ratio = image && image.width > image.height ? 0.8 : 1.25;
+  const height = `min(60svh, calc((100vw - 56px) * ${ratio}))`;
+
+  return `(max-width: 767px) ${coverSize("calc(100vw - 56px)", height, image)}, ${coverSize("min(52vw, 620px)", "min(70svh, 760px)", image)}`;
 }
 export function preferredImageSrc(image?: ContentImage, fallback = "") {
   return assetPath(

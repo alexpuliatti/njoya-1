@@ -31,7 +31,10 @@ export default function StudioIntro({
     }
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    if (document.documentElement.dataset.njoyaIntro === "skip") {
+    if (
+      document.documentElement.dataset.njoyaIntro === "skip" ||
+      reducedMotion.matches
+    ) {
       dismiss(false);
 
       return;
@@ -44,11 +47,10 @@ export default function StudioIntro({
 
     document.body.style.overflow = "hidden";
     dialog?.showModal();
-    dialog?.focus({ preventScroll: true });
+    dialog?.querySelector("button")?.focus({ preventScroll: true });
     const fallback = window.setTimeout(() => dismiss(false), 10000);
     const onMotionChange = () => {
-      if (reducedMotion.matches)
-        setPhase((current) => (current === "entering" ? "holding" : current));
+      if (reducedMotion.matches) dismiss(false);
     };
 
     reducedMotion.addEventListener("change", onMotionChange);
@@ -75,7 +77,7 @@ export default function StudioIntro({
     const timer = window.setTimeout(
       () =>
         dismiss(!window.matchMedia("(prefers-reduced-motion: reduce)").matches),
-      1000,
+      window.matchMedia("(pointer: coarse)").matches ? 250 : 1000,
     );
 
     return () => window.clearTimeout(timer);
@@ -134,6 +136,14 @@ export default function StudioIntro({
         />
       </div>
       <p className="intro-caption">We build worlds</p>
+      <button
+        aria-label="Skip introduction"
+        className="absolute inset-0"
+        type="button"
+        onClick={() => dismiss(false)}
+        onTouchMove={() => dismiss(false)}
+        onWheel={() => dismiss(false)}
+      />
     </dialog>
   );
 }

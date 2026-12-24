@@ -201,10 +201,13 @@
   font-family: inherit;
   border-radius: 5px;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (max-height: 520px) {
   .studio-search-dialog {
     align-items: start;
-    padding-top: max(18px, 7dvh);
+    --search-top: max(12px, env(safe-area-inset-top));
+    height: var(--search-height, 100dvh);
+    padding-block: var(--search-top) 12px;
+    grid-template-rows: minmax(0, 1fr);
   }
   .studio-search-panel {
     max-width: 480px;
@@ -216,25 +219,37 @@
     display: none;
   }
   .studio-find {
-    padding: 5px 11px 10px;
-    height: min(550px, 82dvh);
+    padding: 4px 11px 8px;
+    height: min(550px, var(--search-height, 100dvh) - var(--search-top) - 12px);
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
   .studio-search-field {
-    gap: 9px;
-    padding: 9px 1px 12px;
-  }
-  .studio-search-field input::placeholder {
-    font-size: 14px;
+    gap: 8px;
+    padding: 5px 1px 8px;
   }
   .studio-search-results a {
     font-size: 15px;
     gap: 12px;
   }
-  .studio-search-field .studio-button {
-    width: 38px;
-    height: 38px;
+  .studio-search-field input {
+    text-overflow: ellipsis;
+  }
+  .studio-search-field input::placeholder {
+    font-size: clamp(12px, 3.75vw, 14px);
+  }
+  .studio-search-field .studio-button,
+  .search-clear {
+    min-width: 44px;
+    height: 44px;
   }
   .studio-search-status {
-    padding: 16px 8px 8px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .studio-search-status button {
+    min-height: 44px;
+  }
+  .studio-search-results {
+    overscroll-behavior: contain;
   }
 }

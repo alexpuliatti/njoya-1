@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { StudioIconButton } from "./ui/studio-button";
@@ -13,6 +13,28 @@ export default function CategoryBrowser({
   categoryCount: number;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  useEffect(() => {
+    const element = track.current!;
+    const update = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = element;
+
+      setAtStart(scrollLeft <= 1);
+      setAtEnd(scrollLeft + clientWidth >= scrollWidth - 1);
+    };
+    const observer = new ResizeObserver(update);
+
+    observer.observe(element);
+    element.addEventListener("scroll", update, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      element.removeEventListener("scroll", update);
+    };
+  }, []);
+
   const browse = (direction: number) => {
     const element = track.current;
 
@@ -41,6 +63,7 @@ export default function CategoryBrowser({
       </div>
       <div className="category-browser-footer">
         <StudioIconButton
+          disabled={atStart}
           label="Previous category"
           variant="outline"
           onClick={() => browse(-1)}
@@ -48,6 +71,7 @@ export default function CategoryBrowser({
           <ArrowLeft size={19} />
         </StudioIconButton>
         <StudioIconButton
+          disabled={atEnd}
           label="Next category"
           variant="outline"
           onClick={() => browse(1)}

@@ -213,10 +213,15 @@ export default function NjoyaCarouselCard({
         );
       }
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPreview();
-    });
+    // A sliver of the next slide should not start a second mobile decoder.
+    const threshold = window.matchMedia("(pointer: coarse)").matches ? 0.5 : 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
+        syncPreview();
+      },
+      { threshold },
+    );
 
     observer.observe(video);
     syncPreviewRef.current = syncPreview;
@@ -297,7 +302,7 @@ export default function NjoyaCarouselCard({
           className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-top"
           image={item.cover}
           priority={priority}
-          sizes={`(max-width: 767px) ${coverSize("84vw", home ? "max(228px, calc(100svh - 380px))" : "clamp(330px, 62svh, 600px)", item.cover)}, (max-width: 1023px) ${coverSize("45vw", "clamp(390px, 64svh, 720px)", item.cover)}, ${coverSize("32vw", "clamp(390px, 64svh, 720px)", item.cover)}`}
+          sizes={`(max-width: 767px) ${coverSize(home ? "84vw" : "78vw", home ? "max(228px, calc(100svh - 380px))" : "clamp(216px, min(101vw, 100svh - 330px), 560px)", item.cover)}, (max-width: 1023px) ${coverSize("45vw", "clamp(390px, 64svh, 720px)", item.cover)}, ${coverSize("32vw", "clamp(390px, 64svh, 720px)", item.cover)}`}
           src={assetPath(item.imageUrl)}
           style={{ borderRadius: "var(--studio-radius)" }}
         />
@@ -312,7 +317,7 @@ export default function NjoyaCarouselCard({
             playsInline
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-top"
-            preload={item.videoOnly ? "metadata" : "none"}
+            preload="none"
             src={videoSource}
             style={{ opacity: 0, borderRadius: "var(--studio-radius)" }}
             tabIndex={-1}

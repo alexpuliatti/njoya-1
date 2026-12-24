@@ -23,7 +23,7 @@ class PreviewVideo extends EventTarget {
   defaultMuted = false;
   playsInline = false;
   autoplay = false;
-  preload = "metadata";
+  preload = "none";
   playCalls = 0;
   loadCalls = 0;
   start;
@@ -51,6 +51,19 @@ class PreviewVideo extends EventTarget {
     this.loadCalls += 1;
   }
 }
+
+test("a deferred preview requests media only when activated", () => {
+  const video = new PreviewVideo();
+  const preview = createVideoPreview(video, {});
+
+  preview.setActive(false);
+  assert.equal(video.preload, "none");
+  assert.equal(video.playCalls, 0);
+  preview.setActive(true);
+  assert.equal(video.preload, "auto");
+  assert.equal(video.playCalls, 1);
+  preview.dispose();
+});
 
 test("a blocked mobile start recovers synchronously on the next touch gesture", async () => {
   const video = new PreviewVideo();

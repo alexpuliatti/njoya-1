@@ -156,7 +156,7 @@ Each full page load advances every category to its next project, wrapping at the
 
 All five previous featured projects remain among the configured choices. Jaguar uses the supplied Miami installation photographs and credits, dated December 2024.
 
-The homepage intro uses `public/media/brand/njoya-intro.webp`, prepared from the supplied logo artwork. It appears on each full homepage load, then reveals the homepage with an upward screen wipe. It stays dismissed during navigation within the same document. It finishes automatically without a visible skip button; Escape dismisses it immediately. Reduced-motion visitors see the still artwork briefly without the animated entrance or wipe. The pre-hydration setup is in `lib/intro.ts`.
+The homepage intro uses `public/media/brand/njoya-intro.webp`, prepared from the supplied logo artwork. It appears on each full homepage load, then reveals the homepage with an upward screen wipe. It stays dismissed during navigation within the same document. Touch devices have a shorter pause. Tap, scroll, Enter, Space or Escape to skip the intro. Reduced-motion visitors go straight to the homepage. The pre-hydration setup is in `lib/intro.ts`.
 
 ## Add a Lab entry
 
