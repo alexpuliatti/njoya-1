@@ -7,6 +7,10 @@ import { maxPacksPerOrder } from "../../njoya-studio/lib/52-plus-2-limits.mjs";
 // Exercise pricing and inventory independently of the external bot check.
 vi.mock("../src/verification.ts", () => ({ verifiedBuyer: () => Promise.resolve(true) }));
 
+// Only explicitly mocked responses may leave this fixture. In particular,
+// a timed-out test must never fall back to a real Stripe request.
+vi.stubGlobal("fetch", () => Promise.reject(new Error("Unmocked network call")));
+
 const origin = "https://njoyastudios.com";
 const endpoint = "https://example.com/checkout/";
 const id = crypto.randomUUID();
@@ -51,49 +55,61 @@ it("serves preflight in the Worker runtime without calling Stripe", async () => 
 	expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
 });
 
-it("keeps all available international orders on their existing product and delivery rates", async () => {
-	const stripe = vi.spyOn(globalThis, "fetch");
-	const expected = {
-		Europe: [
-			[1, 1150],
-			[3, 1375],
-			[6, 1650],
-			[10, 2025],
-			[15, 2350],
-		],
-		USA: [
-			[1, 1675],
-			[3, 2450],
-			[6, 3650],
-			[10, 5100],
-			[15, 6450],
-		],
-		China: [
-			[1, 1350],
-			[2, 1425],
-			[4, 1750],
-			[8, 2025],
-			[15, 3050],
-		],
-		Japan: [
-			[2, 1525],
-			[4, 2000],
-			[8, 2900],
-			[11, 3450],
-			[15, 4225],
-		],
-	};
-	const allowed = {
-		USA: ["US"],
-		China: ["CN"],
-		Japan: ["JP"],
-		Europe:
-			"AD AL AT BA BE BG BY CH CZ DE DK EE ES FI FR GR HR HU IE IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK XK".split(
-				" ",
-			),
-	};
-	const ids = new Set<string>();
-	for (const region of ["Europe", "USA", "China", "Japan"] as const) {
+const international = ["Europe", "USA", "China", "Japan"] as const;
+
+it("keeps all 20 international shipping rates distinct across regions", () => {
+	const rates = international.flatMap((region) =>
+		catalog.regions[region].map((rate) => rate.shippingRateId),
+	);
+	expect(new Set(rates).size).toBe(20);
+});
+
+// Every quantity exercises an independent SQLite-backed inventory instance.
+it.each(international)(
+	"keeps %s quantities on their product and delivery rates",
+	{ timeout: 20_000 },
+	async (region) => {
+		const stripe = vi.spyOn(globalThis, "fetch");
+		const expected = {
+			Europe: [
+				[1, 1150],
+				[3, 1375],
+				[6, 1650],
+				[10, 2025],
+				[15, 2350],
+			],
+			USA: [
+				[1, 1675],
+				[3, 2450],
+				[6, 3650],
+				[10, 5100],
+				[15, 6450],
+			],
+			China: [
+				[1, 1350],
+				[2, 1425],
+				[4, 1750],
+				[8, 2025],
+				[15, 3050],
+			],
+			Japan: [
+				[2, 1525],
+				[4, 2000],
+				[8, 2900],
+				[11, 3450],
+				[15, 4225],
+			],
+		};
+		const allowed = {
+			USA: ["US"],
+			China: ["CN"],
+			Japan: ["JP"],
+			Europe:
+				"AD AL AT BA BE BG BY CH CZ DE DK EE ES FI FR GR HR HU IE IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK XK".split(
+					" ",
+				),
+		};
+		const ids = new Set<string>();
 		for (let packs = 1; packs <= maxPacksPerOrder; packs++) {
 			const tier = expected[region].findIndex(([max]) => packs <= max);
 			const rate = catalog.regions[region][tier];
@@ -132,10 +148,10 @@ it("keeps all available international orders on their existing product and deliv
 			).toEqual(allowed[region]);
 			expect(new Headers(call?.[1]?.headers).get("Idempotency-Key")).toBe("njoya-52-" + id);
 		}
-	}
-	expect(ids.size).toBe(20);
-	expect(stripe).toHaveBeenCalledTimes(4 * maxPacksPerOrder);
-});
+		expect(ids.size).toBe(5);
+		expect(stripe).toHaveBeenCalledTimes(maxPacksPerOrder);
+	},
+);
 
 function ukSession(packs: number, shipping: number, live = true) {
 	return {
@@ -148,52 +164,56 @@ function ukSession(packs: number, shipping: number, live = true) {
 	};
 }
 
-it("includes 20% UK VAT on each pack and one delivery, and records the split on the payment", async () => {
-	const stripe = vi.spyOn(globalThis, "fetch");
-	const deliveries = [
-		600, 660, 780, 780, 960, 960, 960, 960, 1320, 1320, 1320, 1320, 1320, 1320, 1320,
-	];
-	for (const [i, shipping] of deliveries.slice(0, maxPacksPerOrder).entries()) {
-		const packs = i + 1;
-		const vat = packs * 400 + shipping / 6;
-		stripe.mockImplementationOnce(reply(ukSession(packs, shipping)));
-		const res = await worker.fetch(makeRequest("UK/" + packs), bindings());
-		expect(await res.json()).toEqual({ url: checkout });
-		const body = stripe.mock.lastCall?.[1]?.body;
-		if (typeof body !== "string") {
-			throw new Error("Missing UK session");
+it(
+	"includes 20% UK VAT on each pack and one delivery, and records the split on the payment",
+	{ timeout: 20_000 },
+	async () => {
+		const stripe = vi.spyOn(globalThis, "fetch");
+		const deliveries = [
+			600, 660, 780, 780, 960, 960, 960, 960, 1320, 1320, 1320, 1320, 1320, 1320, 1320,
+		];
+		for (const [i, shipping] of deliveries.slice(0, maxPacksPerOrder).entries()) {
+			const packs = i + 1;
+			const vat = packs * 400 + shipping / 6;
+			stripe.mockImplementationOnce(reply(ukSession(packs, shipping)));
+			const res = await worker.fetch(makeRequest("UK/" + packs), bindings());
+			expect(await res.json()).toEqual({ url: checkout });
+			const body = stripe.mock.lastCall?.[1]?.body;
+			if (typeof body !== "string") {
+				throw new Error("Missing UK session");
+			}
+			const form = new URLSearchParams(body);
+			expect(form.get("shipping_address_collection[allowed_countries][0]")).toBe("GB");
+			expect(form.has("shipping_address_collection[allowed_countries][1]")).toBe(false);
+			expect(form.get("automatic_tax[enabled]")).toBe("false");
+			expect(form.get("adaptive_pricing[enabled]")).toBe("false");
+			expect(form.get("metadata[edition]")).toBe("52-plus-2");
+			const lifetime = Number(form.get("expires_at")) - Date.now() / 1000;
+			expect(lifetime).toBeGreaterThanOrEqual(1800);
+			expect(lifetime).toBeLessThan(1810);
+			expect(form.get("line_items[0][price_data][unit_amount]")).toBe("2400");
+			expect(form.get("line_items[0][quantity]")).toBe(String(packs));
+			expect(form.get("line_items[0][price_data][currency]")).toBe("gbp");
+			expect(form.get("line_items[0][price_data][tax_behavior]")).toBe("inclusive");
+			expect(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]")).toBe(
+				String(shipping),
+			);
+			expect(form.get("shipping_options[0][shipping_rate_data][tax_behavior]")).toBe("inclusive");
+			expect(form.get("custom_text[submit][message]")).toContain(
+				`£${(vat / 100).toFixed(2)} UK VAT (20%)`,
+			);
+			expect(body).not.toMatch(/shr_|price_1|tax_rates|adjustable_quantity/);
+			for (const prefix of ["metadata", "payment_intent_data[metadata]"]) {
+				expect(form.get(prefix + "[uk_vat_percent]")).toBe("20");
+				expect(form.get(prefix + "[cards_net_pence]")).toBe(String(packs * 2000));
+				expect(form.get(prefix + "[delivery_net_pence]")).toBe(String(shipping - shipping / 6));
+				expect(form.get(prefix + "[cards_vat_pence]")).toBe(String(packs * 400));
+				expect(form.get(prefix + "[delivery_vat_pence]")).toBe(String(shipping / 6));
+				expect(form.get(prefix + "[total_vat_pence]")).toBe(String(vat));
+			}
 		}
-		const form = new URLSearchParams(body);
-		expect(form.get("shipping_address_collection[allowed_countries][0]")).toBe("GB");
-		expect(form.has("shipping_address_collection[allowed_countries][1]")).toBe(false);
-		expect(form.get("automatic_tax[enabled]")).toBe("false");
-		expect(form.get("adaptive_pricing[enabled]")).toBe("false");
-		expect(form.get("metadata[edition]")).toBe("52-plus-2");
-		const lifetime = Number(form.get("expires_at")) - Date.now() / 1000;
-		expect(lifetime).toBeGreaterThanOrEqual(1800);
-		expect(lifetime).toBeLessThan(1810);
-		expect(form.get("line_items[0][price_data][unit_amount]")).toBe("2400");
-		expect(form.get("line_items[0][quantity]")).toBe(String(packs));
-		expect(form.get("line_items[0][price_data][currency]")).toBe("gbp");
-		expect(form.get("line_items[0][price_data][tax_behavior]")).toBe("inclusive");
-		expect(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]")).toBe(
-			String(shipping),
-		);
-		expect(form.get("shipping_options[0][shipping_rate_data][tax_behavior]")).toBe("inclusive");
-		expect(form.get("custom_text[submit][message]")).toContain(
-			`£${(vat / 100).toFixed(2)} UK VAT (20%)`,
-		);
-		expect(body).not.toMatch(/shr_|price_1|tax_rates|adjustable_quantity/);
-		for (const prefix of ["metadata", "payment_intent_data[metadata]"]) {
-			expect(form.get(prefix + "[uk_vat_percent]")).toBe("20");
-			expect(form.get(prefix + "[cards_net_pence]")).toBe(String(packs * 2000));
-			expect(form.get(prefix + "[delivery_net_pence]")).toBe(String(shipping - shipping / 6));
-			expect(form.get(prefix + "[cards_vat_pence]")).toBe(String(packs * 400));
-			expect(form.get(prefix + "[delivery_vat_pence]")).toBe(String(shipping / 6));
-			expect(form.get(prefix + "[total_vat_pence]")).toBe(String(vat));
-		}
-	}
-});
+	},
+);
 
 it("blocks pre-VAT UK amounts and double taxation, including in test mode", async () => {
 	const stripe = vi.spyOn(globalThis, "fetch");
